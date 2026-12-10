@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>otomo - AI音楽学習 & 楽譜プラットフォーム</title>
+    <title>otomo - AI音楽学習 &amp; 楽譜プラットフォーム</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
             --font-mono: "Fira Code", ui-monospace, Consolas, monospace;
         }
 
-- { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -79,9 +79,14 @@
             max-width: 80%;
             padding: 0.875rem 1rem;
             border-radius: 12px;
-            line-height: 1.5;
+            line-height: 1.6;
             font-size: 0.95rem;
             word-break: break-word;
+        }
+
+        .message ul, .message ol {
+            padding-left: 1.25rem;
+            margin-top: 0.25rem;
         }
 
         .message.user {
@@ -148,8 +153,9 @@
         button.secondary:hover { background-color: #475569; }
         button.success { background-color: #10b981; }
         button.success:hover { background-color: #059669; }
-        button.danger { background-color: #ef4444; }
-        button.danger:hover { background-color: #dc2626; }
+        button.danger, button.ng { background-color: #ef4444; }
+        button.danger:hover, button.ng:hover { background-color: #dc2626; }
+        button.active-tool { background-color: var(--primary-color) !important; color: #fff !important; }
 
         .side-panel {
             width: 380px;
@@ -297,7 +303,7 @@
 
         .tab-viewport { background: var(--tab-bg); border-radius: 10px; padding: 20px 15px; border: 1px solid rgba(255, 255, 255, 0.05); overflow-x: auto; }
         .diagram-row { display: flex; margin-left: 70px; margin-bottom: 8px; min-width: max-content; }
-        .diagram { width: 72px; display: flex; justify-content: center; color: #c9cde0; }
+        .diagram { width: 72px; display: flex; justify-content: center; color: #c9cde0; font-size: 0.72rem; font-family: var(--font-mono); }
         .diagram.active { color: #fcd34d; }
 
         .tab-grid { display: flex; flex-direction: column; min-width: max-content; font-family: 'Fira Code', monospace; }
@@ -338,7 +344,7 @@
     <header>
         <div>
             <h1>otomo</h1>
-            <p>AI Music Learning & Sheet Music Platform</p>
+            <p>AI Music Learning &amp; Sheet Music Platform</p>
         </div>
         <div style="display: flex; align-items: center; gap: 0.75rem;">
             <span id="user-info" style="font-size: 0.85rem; color: var(--text-sub);">未ログイン</span>
@@ -447,14 +453,14 @@
                             <span class="tlabel">長さ</span>
                             <button type="button" class="secondary" data-dur="4" aria-pressed="false">全音符</button>
                             <button type="button" class="secondary" data-dur="2" aria-pressed="false">2分</button>
-                            <button type="button" class="secondary" data-dur="1" aria-pressed="true" style="background: var(--primary-color);">4分</button>
+                            <button type="button" class="secondary active-tool" data-dur="1" aria-pressed="true">4分</button>
                             <button type="button" class="secondary" data-dur="0.5" aria-pressed="false">8分</button>
                             <button type="button" class="secondary" data-dur="0.25" aria-pressed="false">16分</button>
                             <button type="button" class="secondary" id="add-rest">＋休符</button>
                         </div>
                         <div class="tgroup">
                             <span class="tlabel">黒鍵</span>
-                            <button type="button" class="secondary" data-acc="#" aria-pressed="true" style="background: var(--primary-color);">♯ シャープ</button>
+                            <button type="button" class="secondary active-tool" data-acc="#" aria-pressed="true">♯ シャープ</button>
                             <button type="button" class="secondary" data-acc="b" aria-pressed="false">♭ フラット</button>
                         </div>
                         <div class="tgroup">
@@ -505,9 +511,9 @@
                         </div>
                         <div class="quick-buttons">
                             <span style="font-size: 0.8rem; color: var(--text-sub);">プリセット:</span>
-                            <button class="chip-btn" onclick="setChords('C, G, Am, F')">王道進行</button>
-                            <button class="chip-btn" onclick="setChords('F, G, Em, Am')">小室進行</button>
-                            <button class="chip-btn" onclick="setChords('Dm7, G7, CM7, Am7')">ツーファイブ</button>
+                            <button type="button" class="chip-btn" onclick="setChords('C, G, Am, F')">王道進行</button>
+                            <button type="button" class="chip-btn" onclick="setChords('F, G, Em, Am')">小室進行</button>
+                            <button type="button" class="chip-btn" onclick="setChords('Dm7, G7, CM7, Am7')">ツーファイブ</button>
                         </div>
                     </div>
 
@@ -515,9 +521,9 @@
                         <div class="output-header">
                             <div class="output-title">生成されたタブ譜とコード押さえ方</div>
                             <div class="btn-group">
-                                <button class="action-btn success" id="play-chords">▶ 再生</button>
-                                <button class="action-btn secondary" onclick="copyTextTab()">📋 テキストコピー</button>
-                                <button class="action-btn" style="background: var(--primary-color);" onclick="downloadImageTab()">🖼️ 画像保存 (PNG)</button>
+                                <button type="button" class="action-btn success" id="play-chords">▶ 再生</button>
+                                <button type="button" class="action-btn secondary" onclick="copyTextTab()">📋 テキストコピー</button>
+                                <button type="button" class="action-btn" style="background: var(--primary-color);" onclick="downloadImageTab()">🖼️ 画像保存 (PNG)</button>
                             </div>
                         </div>
 
@@ -562,6 +568,21 @@
             setTimeout(() => t.classList.remove('show'), 2500);
         }
 
+        function playTone(midi, durationSec = 0.5, startTimeOffset = 0, type = 'triangle', peakGain = 0.25) {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime + startTimeOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(midiToFreq(midi), now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.05, durationSec));
+            osc.connect(gain).connect(masterOut);
+            osc.start(now);
+            osc.stop(now + durationSec + 0.02);
+        }
+
         // --- メトロノーム機能 ---
         let isPlaying = false;
         let bpm = 120;
@@ -576,8 +597,15 @@
         });
 
         metronomeBtn.addEventListener('click', () => {
-            if (isPlaying) { stopMetronome(); metronomeBtn.textContent = "スタート"; metronomeBtn.classList.remove('ng'); }
-            else { startMetronome(); metronomeBtn.textContent = "ストップ"; metronomeBtn.classList.add('ng'); }
+            if (isPlaying) {
+                stopMetronome();
+                metronomeBtn.textContent = "スタート";
+                metronomeBtn.classList.remove('ng');
+            } else {
+                startMetronome();
+                metronomeBtn.textContent = "ストップ";
+                metronomeBtn.classList.add('ng');
+            }
         });
 
         let beat = 0, metroTimer = null;
@@ -659,11 +687,11 @@
             SIZE = buf.length;
             let c = new Array(SIZE).fill(0);
             for (let i = 0; i < SIZE; i++) for (let j = 0; j < SIZE - i; j++) c[i] += buf[j] * buf[j + i];
-            let d = 0; while (c[d] > c[d + 1]) d++;
+            let d = 0; while (d < SIZE - 1 && c[d] > c[d + 1]) d++;
             let maxval = -1, maxpos = -1;
             for (let i = d; i < SIZE; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
-            let T0 = maxpos;
-            return sampleRate / T0;
+            if (maxpos <= 0) return -1;
+            return sampleRate / maxpos;
         }
 
         function updateTuner() {
@@ -687,21 +715,11 @@
         // --- 音感トレミニゲーム ---
         let currentChordType = null;
         document.getElementById('play-game-chord').addEventListener('click', () => {
-            const ctx = getAudioContext();
             currentChordType = Math.random() < 0.5 ? 'major' : 'minor';
             const rootMidi = 60 + Math.floor(Math.random() * 12);
             const intervals = currentChordType === 'major' ? [0, 4, 7] : [0, 3, 7];
             intervals.forEach(semi => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.value = midiToFreq(rootMidi + semi);
-                gain.gain.setValueAtTime(0.001, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
-                osc.connect(gain).connect(masterOut);
-                osc.start();
-                osc.stop(ctx.currentTime + 1.15);
+                playTone(rootMidi + semi, 1.1, 0, 'triangle', 0.2);
             });
             document.getElementById('game-status').textContent = "どちらの音だったかな？";
             document.getElementById('game-result').textContent = "";
@@ -727,15 +745,416 @@
             pianoSec.style.display = "flex";
             guitarSec.style.display = "none";
             modal.style.display = "flex";
+            renderPianoKeys();
+            drawStaff();
         });
         document.getElementById('btn-open-guitar').addEventListener('click', () => {
             modalTitle.textContent = "🎸 ギター TAB譜エディタ";
             pianoSec.style.display = "none";
             guitarSec.style.display = "flex";
             modal.style.display = "flex";
+            renderGuitarTab();
         });
         document.getElementById('btn-close-modal').addEventListener('click', () => modal.style.display = "none");
         document.getElementById('btn-close-modal-footer').addEventListener('click', () => modal.style.display = "none");
+
+        // --- ピアノ楽譜エディタ ---
+        let selectedDur = 1;
+        let selectedAcc = '#';
+        let baseOctave = 4; // 60 = C4
+        let scoreItems = [];
+        let undoStack = [];
+        let redoStack = [];
+
+        function pushHistory() {
+            undoStack.push(JSON.stringify(scoreItems));
+            redoStack = [];
+        }
+
+        document.querySelectorAll('[data-dur]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedDur = parseFloat(btn.dataset.dur);
+                document.querySelectorAll('[data-dur]').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active-tool', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            });
+        });
+
+        document.querySelectorAll('[data-acc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedAcc = btn.dataset.acc;
+                document.querySelectorAll('[data-acc]').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active-tool', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                renderPianoKeys();
+            });
+        });
+
+        document.getElementById('piano-ts').addEventListener('change', drawStaff);
+
+        document.getElementById('oct-down').addEventListener('click', () => {
+            if (baseOctave > 2) { baseOctave--; renderPianoKeys(); }
+        });
+        document.getElementById('oct-up').addEventListener('click', () => {
+            if (baseOctave < 6) { baseOctave++; renderPianoKeys(); }
+        });
+
+        function midiToNoteName(midi, acc = '#') {
+            const sharpNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+            const flatNames  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+            const idx = ((midi % 12) + 12) % 12;
+            const oct = Math.floor(midi / 12) - 1;
+            const n = acc === 'b' ? flatNames[idx] : sharpNames[idx];
+            return `${n}${oct}`;
+        }
+
+        function renderPianoKeys() {
+            const keysEl = document.getElementById('keys');
+            const octLabel = document.getElementById('oct-label');
+            const startMidi = (baseOctave + 1) * 12;
+            octLabel.textContent = `C${baseOctave}〜C${baseOctave + 1}`;
+            keysEl.innerHTML = '';
+
+            const whiteOffsets = [0, 2, 4, 5, 7, 9, 11, 12];
+            const blackOffsets = [
+                { off: 1, afterWhiteIdx: 0 },
+                { off: 3, afterWhiteIdx: 1 },
+                { off: 6, afterWhiteIdx: 3 },
+                { off: 8, afterWhiteIdx: 4 },
+                { off: 10, afterWhiteIdx: 5 }
+            ];
+
+            whiteOffsets.forEach(off => {
+                const midi = startMidi + off;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'key white-key';
+                btn.innerHTML = `<span class="kname">${midiToNoteName(midi, selectedAcc)}</span>`;
+                btn.addEventListener('click', () => {
+                    pushHistory();
+                    scoreItems.push({ kind: 'note', midi, dur: selectedDur, acc: selectedAcc });
+                    playTone(midi, (60 / bpm) * selectedDur);
+                    drawStaff();
+                });
+                keysEl.appendChild(btn);
+            });
+
+            const whiteCount = whiteOffsets.length;
+            blackOffsets.forEach(b => {
+                const midi = startMidi + b.off;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'key black-key';
+                const leftPct = ((b.afterWhiteIdx + 1) / whiteCount) * 100;
+                btn.style.left = `${leftPct}%`;
+                btn.textContent = midiToNoteName(midi, selectedAcc).replace(/\d+$/, '');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    pushHistory();
+                    scoreItems.push({ kind: 'note', midi, dur: selectedDur, acc: selectedAcc });
+                    playTone(midi, (60 / bpm) * selectedDur);
+                    drawStaff();
+                });
+                keysEl.appendChild(btn);
+            });
+        }
+
+        document.getElementById('add-rest').addEventListener('click', () => {
+            pushHistory();
+            scoreItems.push({ kind: 'rest', midi: null, dur: selectedDur });
+            drawStaff();
+        });
+
+        document.getElementById('undo').addEventListener('click', () => {
+            if (!undoStack.length) return;
+            redoStack.push(JSON.stringify(scoreItems));
+            scoreItems = JSON.parse(undoStack.pop());
+            drawStaff();
+        });
+
+        document.getElementById('redo').addEventListener('click', () => {
+            if (!redoStack.length) return;
+            undoStack.push(JSON.stringify(scoreItems));
+            scoreItems = JSON.parse(redoStack.pop());
+            drawStaff();
+        });
+
+        document.getElementById('clear').addEventListener('click', () => {
+            if (!scoreItems.length) return;
+            pushHistory();
+            scoreItems = [];
+            document.getElementById('score-img-out').hidden = true;
+            drawStaff();
+        });
+
+        function drawStaff() {
+            const canvas = document.getElementById('staffCanvas');
+            const ctx = canvas.getContext('2d');
+            const beatsPerBar = parseInt(document.getElementById('piano-ts').value, 10) || 4;
+            const neededWidth = Math.max(750, 120 + scoreItems.length * 64 + 60);
+            canvas.width = neededWidth;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const topY = 65;
+            const lineGap = 14;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.2;
+
+            for (let i = 0; i < 5; i++) {
+                const y = topY + i * lineGap;
+                ctx.beginPath();
+                ctx.moveTo(20, y);
+                ctx.lineTo(canvas.width - 20, y);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 28px "Noto Music", "Noto Sans JP", sans-serif';
+            ctx.fillText('𝄞', 28, topY + lineGap * 3.4);
+            ctx.font = 'bold 14px "Fira Code", monospace';
+            ctx.fillText(`${beatsPerBar}/4`, 58, topY + lineGap * 1.8);
+            ctx.fillText('4', 62, topY + lineGap * 3.6);
+
+            let x = 100;
+            let barAcc = 0;
+            const e4Midi = 64; // 第1線 E4
+
+            scoreItems.forEach(item => {
+                if (barAcc + item.dur > beatsPerBar + 1e-6) {
+                    ctx.strokeStyle = '#64748b';
+                    ctx.beginPath();
+                    ctx.moveTo(x - 12, topY);
+                    ctx.lineTo(x - 12, topY + lineGap * 4);
+                    ctx.stroke();
+                    barAcc = 0;
+                    x += 20;
+                }
+
+                if (item.kind === 'rest') {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = 'bold 13px "Noto Sans JP", sans-serif';
+                    ctx.fillText(`休(${item.dur})`, x, topY + lineGap * 2.3);
+                } else {
+                    const stepDiff = Math.round((item.midi - e4Midi) * 0.5);
+                    const noteY = topY + lineGap * 4 - stepDiff * (lineGap / 2);
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.ellipse(x + 12, noteY, 7, 5, -0.25, 0, Math.PI * 2);
+                    if (item.dur >= 2) {
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    } else {
+                        ctx.fill();
+                    }
+
+                    if (item.dur < 4) {
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 18, noteY);
+                        ctx.lineTo(x + 18, noteY - 34);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#475569';
+                    ctx.font = '11px "Fira Code", monospace';
+                    ctx.fillText(midiToNoteName(item.midi, item.acc || '#'), x, topY + lineGap * 5.6);
+                }
+
+                barAcc += item.dur;
+                x += 56;
+            });
+        }
+
+        document.getElementById('play-score').addEventListener('click', () => {
+            if (!scoreItems.length) {
+                showToast("音符を入力してください", "error");
+                return;
+            }
+            let offset = 0;
+            const secPerBeat = 60 / bpm;
+            scoreItems.forEach(item => {
+                const durSec = item.dur * secPerBeat;
+                if (item.kind === 'note' && item.midi != null) {
+                    playTone(item.midi, durSec * 0.9, offset);
+                }
+                offset += durSec;
+            });
+            showToast("再生中...");
+        });
+
+        document.getElementById('score-img').addEventListener('click', async () => {
+            const box = document.getElementById('score-box');
+            const canvas = await html2canvas(box, { backgroundColor: '#ffffff' });
+            document.getElementById('score-img-el').src = canvas.toDataURL('image/png');
+            document.getElementById('score-img-out').hidden = false;
+            showToast("楽譜画像を生成しました！");
+        });
+
+        // --- ギターTAB譜エディタ ---
+        const GUITAR_VOICINGS = {
+            'C':   ['x', 3, 2, 0, 1, 0],
+            'G':   [3, 2, 0, 0, 0, 3],
+            'Am':  ['x', 0, 2, 2, 1, 0],
+            'F':   [1, 3, 3, 2, 1, 1],
+            'Em':  [0, 2, 2, 0, 0, 0],
+            'Dm':  ['x', 'x', 0, 2, 3, 1],
+            'Dm7': ['x', 'x', 0, 2, 1, 1],
+            'G7':  [3, 2, 0, 0, 0, 1],
+            'CM7': ['x', 3, 2, 0, 0, 0],
+            'Am7': ['x', 0, 2, 0, 1, 0],
+            'D':   ['x', 'x', 0, 2, 3, 2],
+            'A':   ['x', 0, 2, 2, 2, 0],
+            'E':   [0, 2, 2, 1, 0, 0]
+        };
+        const STRING_OPEN_MIDI = [40, 45, 50, 55, 59, 64]; // 6弦E2〜1弦E4
+        const STRING_LABELS = ['1弦 (e)', '2弦 (B)', '3弦 (G)', '4弦 (D)', '5弦 (A)', '6弦 (E)'];
+
+        function parseChordList() {
+            const raw = document.getElementById('chordInput').value;
+            return raw.split(/[\s,、]+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function setChords(str) {
+            document.getElementById('chordInput').value = str;
+            renderGuitarTab();
+        }
+
+        document.getElementById('chordInput').addEventListener('input', renderGuitarTab);
+
+        function renderGuitarTab() {
+            const chords = parseChordList();
+            const diagramRow = document.getElementById('diagramRow');
+            const tabGrid = document.getElementById('tabGrid');
+            const warnEl = document.getElementById('chord-warn');
+
+            diagramRow.innerHTML = '';
+            tabGrid.innerHTML = '';
+
+            const unknowns = chords.filter(c => !GUITAR_VOICINGS[c]);
+            warnEl.textContent = unknowns.length ? `未登録コードは「-」表示になります: ${unknowns.join(', ')}` : '';
+
+            // コード名行
+            const chordHeaderRow = document.createElement('div');
+            chordHeaderRow.className = 'tab-row chord-row';
+            const spacerLabel = document.createElement('div');
+            spacerLabel.className = 'string-label';
+            spacerLabel.textContent = 'CHORD';
+            chordHeaderRow.appendChild(spacerLabel);
+
+            chords.forEach(c => {
+                const voicing = GUITAR_VOICINGS[c];
+                const diag = document.createElement('div');
+                diag.className = 'diagram';
+                diag.textContent = voicing ? voicing.join('-') : 'N/A';
+                diagramRow.appendChild(diag);
+
+                const badge = document.createElement('div');
+                badge.className = 'chord-badge' + (voicing ? '' : ' unknown');
+                badge.textContent = c;
+                chordHeaderRow.appendChild(badge);
+            });
+            tabGrid.appendChild(chordHeaderRow);
+
+            // 1弦〜6弦（表示は上から1弦→6弦）
+            for (let s = 0; s < 6; s++) {
+                const row = document.createElement('div');
+                row.className = 'tab-row';
+
+                const label = document.createElement('div');
+                label.className = 'string-label';
+                label.textContent = STRING_LABELS[s];
+                row.appendChild(label);
+
+                const lineWrap = document.createElement('div');
+                lineWrap.className = 'string-line-container';
+
+                const line = document.createElement('div');
+                line.className = 'string-line';
+                lineWrap.appendChild(line);
+
+                // GUITAR_VOICINGS は [6弦, 5弦, 4弦, 3弦, 2弦, 1弦] 順なので反転インデックスを使う
+                const voicingIdx = 5 - s;
+                chords.forEach(c => {
+                    const voicing = GUITAR_VOICINGS[c];
+                    const fretVal = voicing ? voicing[voicingIdx] : '-';
+                    const slot = document.createElement('div');
+                    slot.className = 'fret-slot';
+
+                    const fretEl = document.createElement('div');
+                    fretEl.className = 'fret';
+                    if (fretVal === 'x') {
+                        fretEl.classList.add('mute');
+                        fretEl.textContent = 'x';
+                    } else if (fretVal === 0) {
+                        fretEl.classList.add('open');
+                        fretEl.textContent = '0';
+                    } else if (typeof fretVal === 'number') {
+                        fretEl.textContent = String(fretVal);
+                    } else {
+                        fretEl.textContent = '-';
+                    }
+                    slot.appendChild(fretEl);
+                    lineWrap.appendChild(slot);
+                });
+
+                row.appendChild(lineWrap);
+                tabGrid.appendChild(row);
+            }
+        }
+
+        document.getElementById('play-chords').addEventListener('click', () => {
+            const chords = parseChordList();
+            if (!chords.length) return;
+            const stepSec = 60 / bpm;
+            chords.forEach((c, idx) => {
+                const voicing = GUITAR_VOICINGS[c];
+                if (!voicing) return;
+                // 6弦(index 0) -> 1弦(index 5) へアルペジオ気味に鳴らす
+                voicing.forEach((fret, strIdx) => {
+                    if (typeof fret === 'number') {
+                        const midi = STRING_OPEN_MIDI[strIdx] + fret;
+                        playTone(midi, stepSec * 0.95, idx * stepSec + strIdx * 0.03, 'triangle', 0.16);
+                    }
+                });
+            });
+            showToast("コード進行を再生中...");
+        });
+
+        function copyTextTab() {
+            const chords = parseChordList();
+            if (!chords.length) return;
+            const lines = chords.map(c => {
+                const v = GUITAR_VOICINGS[c];
+                return `${c}: ${v ? v.join('-') : '未登録'}`;
+            });
+            navigator.clipboard.writeText(lines.join('\n'))
+                .then(() => showToast("タブ譜テキストをコピーしました！"))
+                .catch(() => showToast("コピーに失敗しました", "error"));
+        }
+
+        async function downloadImageTab() {
+            const vp = document.getElementById('tabViewport');
+            const canvas = await html2canvas(vp, { backgroundColor: '#090d16' });
+            const url = canvas.toDataURL('image/png');
+            document.getElementById('tab-img-el').src = url;
+            document.getElementById('tab-img-out').hidden = false;
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'guitar-tab.png';
+            a.click();
+            showToast("タブ譜画像を保存しました！");
+        }
 
         // --- ファイル選択表示 ---
         document.getElementById('media-file').addEventListener('change', (e) => {
@@ -743,7 +1162,7 @@
             document.getElementById('file-name').textContent = file ? file.name : "選択されていません";
         });
 
-        // --- チャット送信処理（既存のバックエンドAPIに合わせて必要に応じて調整してください） ---
+        // --- チャット送信処理 ---
         document.getElementById('chat-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const input = document.getElementById('user-input');
@@ -766,20 +1185,25 @@
             try {
                 const formData = new FormData();
                 formData.append("message", text);
-                if (file) formData.append("file", file);
+                if (file) formData.append("media", file);
 
                 const res = await fetch("/api/chat", { method: "POST", body: formData });
                 const data = await res.json();
                 const aiMsg = document.createElement('div');
                 aiMsg.className = 'message assistant';
-                aiMsg.innerHTML = data.reply || "応答を取得しました。";
+                if (!res.ok) {
+                    aiMsg.textContent = data.error || "サーバーエラーが発生しました。";
+                } else {
+                    aiMsg.innerHTML = data.reply || "応答を取得しました。";
+                }
                 chatBox.appendChild(aiMsg);
                 chatBox.scrollTop = chatBox.scrollHeight;
             } catch (err) {
                 const aiMsg = document.createElement('div');
                 aiMsg.className = 'message assistant';
-                aiMsg.innerHTML = "通信エラーが発生しました。サーバー側（/api/chat）の実装を確認してください。";
+                aiMsg.textContent = "通信エラーが発生しました。サーバー側（/api/chat）の起動状況や実装を確認してください。";
                 chatBox.appendChild(aiMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
             }
         });
     </script>
