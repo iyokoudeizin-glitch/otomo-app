@@ -20,7 +20,7 @@
             --font-mono: "Fira Code", ui-monospace, Consolas, monospace;
         }
 
-- { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -35,14 +35,34 @@
         header {
             background-color: var(--card-bg);
             border-bottom: 1px solid var(--border-color);
-            padding: 1rem 2rem;
+            padding: 0.85rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
 
         header h1 { font-size: 1.25rem; color: var(--primary-color); font-weight: 700; }
-        header p { font-size: 0.875rem; color: var(--text-sub); }
+        header p { font-size: 0.85rem; color: var(--text-sub); }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .badge.pro { background: #fef3c7; color: #92400e; }
+        .badge.admin { background: #dbeafe; color: #1e40af; }
 
         .main-container {
             display: flex;
@@ -66,6 +86,18 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
+        .chat-banner {
+            padding: 0.65rem 1.25rem;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
         #chat-box {
             flex: 1;
             padding: 1.5rem;
@@ -79,7 +111,7 @@
             max-width: 80%;
             padding: 0.875rem 1rem;
             border-radius: 12px;
-            line-height: 1.5;
+            line-height: 1.6;
             font-size: 0.95rem;
             word-break: break-word;
         }
@@ -97,6 +129,9 @@
             align-self: flex-start;
             border-bottom-left-radius: 2px;
         }
+
+        .message.assistant ul, .message.assistant ol { padding-left: 1.25rem; margin: 0.25rem 0; }
+        .message.assistant p { margin: 0.25rem 0; }
 
         .input-form {
             display: flex;
@@ -116,6 +151,10 @@
             border-radius: 8px;
             font-size: 0.95rem;
             outline: none;
+        }
+        #user-input:disabled {
+            background: #f1f5f9;
+            cursor: not-allowed;
         }
 
         .file-input-label {
@@ -143,13 +182,16 @@
             font-size: 0.85rem;
         }
 
-        button:hover { background-color: var(--primary-hover); }
+        button:hover:not(:disabled) { background-color: var(--primary-hover); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
         button.secondary { background-color: #64748b; }
-        button.secondary:hover { background-color: #475569; }
+        button.secondary:hover:not(:disabled) { background-color: #475569; }
         button.success { background-color: #10b981; }
-        button.success:hover { background-color: #059669; }
+        button.success:hover:not(:disabled) { background-color: #059669; }
         button.danger { background-color: #ef4444; }
-        button.danger:hover { background-color: #dc2626; }
+        button.danger:hover:not(:disabled) { background-color: #dc2626; }
+        button.warning { background-color: #f59e0b; color: #0f172a; }
+        button.warning:hover:not(:disabled) { background-color: #d97706; }
 
         .side-panel {
             width: 380px;
@@ -157,7 +199,7 @@
             flex-direction: column;
             gap: 1.5rem;
             overflow-y: auto;
-            padding-right: 0.25rem;
+            padding-right: 0.35rem;
         }
 
         .card {
@@ -232,10 +274,11 @@
         .launch-btn:hover { border-color: var(--primary-color); background: #e0e7ff; color: var(--primary-color); }
 
         /* モーダル画面 */
-        #instrument-modal {
+        .modal-backdrop {
             display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 2rem;
         }
+        .modal-backdrop.open { display: flex; }
 
         .modal-content {
             background: white; width: 100%; max-width: 1000px; height: 90vh;
@@ -246,6 +289,49 @@
         .modal-header { padding: 1.25rem 2rem; background: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
         .modal-header h2 { font-size: 1.25rem; color: var(--primary-color); }
         .modal-body { padding: 1.5rem 2rem; flex: 1; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; }
+        .modal-footer { padding: 1rem 2rem; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; }
+
+        /* 管理者画面スタイル */
+        .admin-layout {
+            display: flex;
+            gap: 1.25rem;
+            flex: 1;
+            min-height: 0;
+        }
+        .admin-users-list {
+            width: 310px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background: #f8fafc;
+        }
+        .admin-user-item {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            text-align: left;
+            background: transparent;
+            color: var(--text-main);
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .admin-user-item:hover { background: #e2e8f0; }
+        .admin-user-item.active { background: #e0e7ff; color: #1e1b4b; }
+        .admin-chat-viewer {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background: #ffffff;
+        }
 
         #score-box { background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; max-height: 380px; overflow: auto; }
         #staffCanvas { display: block; background-color: #fff; }
@@ -329,8 +415,6 @@
         }
         .toast.show { opacity: 1; transform: translateY(0); }
         .toast.error { background: #b91c1c; }
-
-        .modal-footer { padding: 1rem 2rem; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center; }
     </style>
 </head>
 <body>
@@ -340,8 +424,11 @@
             <h1>otomo</h1>
             <p>AI Music Learning & Sheet Music Platform</p>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div class="header-right">
+            <span id="plan-badge" class="badge">ゲスト</span>
             <span id="user-info" style="font-size: 0.85rem; color: var(--text-sub);">未ログイン</span>
+            <button type="button" class="warning" id="upgrade-btn" style="display: none;">💎 課金して無制限にする</button>
+            <button type="button" class="secondary" id="admin-open-btn" style="display: none;">🛡️ 管理者パネル</button>
             <button type="button" id="login-btn">Googleでログイン</button>
             <button type="button" id="logout-btn" class="secondary" style="display: none;">ログアウト</button>
         </div>
@@ -349,20 +436,24 @@
 
     <div class="main-container">
         <div class="chat-section">
+            <div class="chat-banner">
+                <span id="quota-status">チャットを利用するにはGoogleログインが必要です。</span>
+                <button type="button" class="warning" id="banner-upgrade-btn" style="display: none; padding: 0.35rem 0.8rem; font-size: 0.78rem;">無制限プランに課金</button>
+            </div>
             <div id="chat-box">
-                <div class="message assistant">こんにちは！otomoへようこそ。音楽の質問だけでなく、楽譜の画像や演奏動画をアップロードしてAIに分析してもらうこともできますよ！</div>
+                <div class="message assistant">こんにちは！otomoへようこそ。GoogleログインするとAIチャットと履歴保存が利用できます（通常アカウントは5回まで・課金または管理者アカウントは無制限）。</div>
             </div>
             <form class="input-form" id="chat-form">
                 <div class="input-row">
-                    <input type="text" id="user-input" placeholder="AIにメッセージを送る（画像や動画も送れます）..." autocomplete="off">
+                    <input type="text" id="user-input" placeholder="ログインするとAIチャットが使えます..." autocomplete="off" disabled>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <label class="file-input-label">
                         📁 画像・動画を添付
-                        <input type="file" id="media-file" accept="image/*,video/*" style="display: none;">
+                        <input type="file" id="media-file" accept="image/*,video/*" style="display: none;" disabled>
                     </label>
                     <span id="file-name" style="font-size: 0.8rem; color: var(--text-sub);">選択されていません</span>
-                    <button type="submit">送信</button>
+                    <button type="submit" id="chat-submit-btn" disabled>送信</button>
                 </div>
             </form>
         </div>
@@ -432,15 +523,62 @@
         </div>
     </div>
 
-    <!-- モーダルエディタ画面 -->
-    <div id="instrument-modal">
+    <!-- 課金確認モーダル -->
+    <div id="billing-modal" class="modal-backdrop">
+        <div class="modal-content" style="max-width: 480px; height: auto;">
+            <div class="modal-header">
+                <h2>💎 otomo 無制限プラン</h2>
+                <button type="button" class="secondary" id="close-billing-modal">閉じる</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.95rem; line-height: 1.6;">
+                    通常アカウントは<strong>5回まで</strong>チャットを利用できます。無制限プランを有効にすると、回数制限なしでAIチャットと履歴保存を利用できます。
+                </p>
+                <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 1rem;">
+                    <div style="font-weight: 700; font-size: 1.05rem;">無制限チャットプラン</div>
+                    <div style="color: var(--text-sub); font-size: 0.85rem; margin-top: 0.25rem;">・AIチャット利用回数：無制限</div>
+                    <div style="color: var(--text-sub); font-size: 0.85rem;">・アカウントごとの履歴保存：有効</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary" id="cancel-billing-btn">キャンセル</button>
+                <button type="button" class="success" id="confirm-upgrade-btn">課金して無制限にする</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理者モーダル -->
+    <div id="admin-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛡️ 管理者パネル - 利用者一覧とチャット履歴</h2>
+                <button type="button" class="secondary" id="close-admin-modal">閉じる</button>
+            </div>
+            <div class="modal-body" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+                <div class="admin-layout">
+                    <div class="admin-users-list" id="admin-users-list">
+                        <div style="padding: 1rem; font-size: 0.85rem; color: var(--text-sub);">読み込み中...</div>
+                    </div>
+                    <div class="admin-chat-viewer" id="admin-chat-viewer">
+                        <div style="color: var(--text-sub); font-size: 0.9rem;">左側から利用者を選択すると、アカウント情報とチャット履歴が表示されます。</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary" id="refresh-admin-users-btn">一覧を更新</button>
+                <button type="button" class="secondary" id="close-admin-modal-footer">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 楽器モーダルエディタ画面 -->
+    <div id="instrument-modal" class="modal-backdrop">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 id="modal-title">🎹 ピアノ 楽譜エディタ</h2>
                 <button type="button" class="secondary" id="btn-close-modal">閉じる</button>
             </div>
             <div class="modal-body">
-                <!-- ピアノ用 五線譜セクション -->
                 <div id="modal-piano-section" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
                     <div class="toolbar">
                         <div class="tgroup">
@@ -492,7 +630,6 @@
                     </div>
                 </div>
 
-                <!-- ギター用 TAB譜セクション -->
                 <div id="modal-guitar-section" class="guitar-generator-wrapper" style="display: none;">
                     <div class="generator-card">
                         <div class="input-group">
@@ -542,6 +679,257 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <script>
+        // --- 認証・ユーザー状態管理 ---
+        window.currentUserProfile = null;
+        window.getAuthHeaders = async () => {
+            if (!window.firebaseAuth || !window.firebaseAuth.currentUser) return {};
+            const token = await window.firebaseAuth.currentUser.getIdToken();
+            return { Authorization: `Bearer ${token}` };
+        };
+
+        function renderMessages(messages) {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = '';
+            if (!messages || messages.length === 0) {
+                const welcome = document.createElement('div');
+                welcome.className = 'message assistant';
+                welcome.textContent = '過去のチャット履歴はまだありません。メッセージや楽譜・演奏動画を送って始めましょう！';
+                chatBox.appendChild(welcome);
+                return;
+            }
+            for (const m of messages) {
+                const div = document.createElement('div');
+                div.className = `message ${m.role === 'user' ? 'user' : 'assistant'}`;
+                if (m.role === 'user') {
+                    div.textContent = m.content + (m.mediaName ? ` [${m.mediaName}]` : '');
+                } else {
+                    div.innerHTML = m.content;
+                }
+                chatBox.appendChild(div);
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function updateChatAccessUI(profile) {
+            window.currentUserProfile = profile;
+            const badge = document.getElementById('plan-badge');
+            const quotaStatus = document.getElementById('quota-status');
+            const userInput = document.getElementById('user-input');
+            const mediaFile = document.getElementById('media-file');
+            const submitBtn = document.getElementById('chat-submit-btn');
+            const upgradeBtn = document.getElementById('upgrade-btn');
+            const bannerUpgradeBtn = document.getElementById('banner-upgrade-btn');
+            const adminOpenBtn = document.getElementById('admin-open-btn');
+
+            if (!profile) {
+                badge.className = 'badge';
+                badge.textContent = 'ゲスト';
+                quotaStatus.textContent = 'チャット機能を使うにはGoogleログインが必要です。';
+                userInput.disabled = true;
+                userInput.placeholder = 'ログインするとAIチャットが使えます...';
+                mediaFile.disabled = true;
+                submitBtn.disabled = true;
+                upgradeBtn.style.display = 'none';
+                bannerUpgradeBtn.style.display = 'none';
+                adminOpenBtn.style.display = 'none';
+                renderMessages([{
+                    role: 'assistant',
+                    content: 'こんにちは！otomoへようこそ。GoogleログインするとAIチャットとアカウントごとの履歴保存が利用できます。'
+                }]);
+                return;
+            }
+
+            adminOpenBtn.style.display = (profile.role === 'admin') ? 'inline-block' : 'none';
+
+            if (profile.role === 'admin') {
+                badge.className = 'badge admin';
+                badge.textContent = '管理者（無制限）';
+                quotaStatus.textContent = '管理者アカウント：課金なしでチャットを無制限に利用できます。';
+                upgradeBtn.style.display = 'none';
+                bannerUpgradeBtn.style.display = 'none';
+                userInput.disabled = false;
+                userInput.placeholder = 'AIにメッセージを送る（画像や動画も送れます）...';
+                mediaFile.disabled = false;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            if (profile.isPro) {
+                badge.className = 'badge pro';
+                badge.textContent = 'PRO（無制限）';
+                quotaStatus.textContent = '無制限プラン利用中：回数制限なしでチャットできます。';
+                upgradeBtn.style.display = 'none';
+                bannerUpgradeBtn.style.display = 'none';
+                userInput.disabled = false;
+                userInput.placeholder = 'AIにメッセージを送る（画像や動画も送れます）...';
+                mediaFile.disabled = false;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            const remaining = Math.max(0, 5 - (profile.chatCount || 0));
+            badge.className = 'badge';
+            badge.textContent = `通常（残り ${remaining}/5 回）`;
+            upgradeBtn.style.display = 'inline-block';
+            bannerUpgradeBtn.style.display = 'inline-block';
+
+            if (remaining <= 0) {
+                quotaStatus.textContent = '無料チャット上限（5/5回）に達しました。課金すると無制限に使えます。';
+                userInput.disabled = true;
+                userInput.placeholder = '無料回数の上限に達しました。課金してください。';
+                mediaFile.disabled = true;
+                submitBtn.disabled = true;
+            } else {
+                quotaStatus.textContent = `通常アカウント：残り ${remaining} 回チャット可能です（課金で無制限）。`;
+                userInput.disabled = false;
+                userInput.placeholder = 'AIにメッセージを送る（画像や動画も送れます）...';
+                mediaFile.disabled = false;
+                submitBtn.disabled = false;
+            }
+        }
+
+        window.loadUserSessionData = async () => {
+            const headers = await window.getAuthHeaders();
+            if (!headers.Authorization) {
+                updateChatAccessUI(null);
+                return;
+            }
+            const res = await fetch('/api/me', { headers });
+            if (!res.ok) {
+                updateChatAccessUI(null);
+                return;
+            }
+            const data = await res.json();
+            updateChatAccessUI(data.user);
+            renderMessages(data.messages);
+        };
+
+        // --- 課金モーダル処理 ---
+        const billingModal = document.getElementById('billing-modal');
+        function openBillingModal() {
+            if (!window.currentUserProfile) {
+                showToast('先にGoogleログインしてください', 'error');
+                return;
+            }
+            billingModal.classList.add('open');
+        }
+        function closeBillingModal() {
+            billingModal.classList.remove('open');
+        }
+        document.getElementById('upgrade-btn').addEventListener('click', openBillingModal);
+        document.getElementById('banner-upgrade-btn').addEventListener('click', openBillingModal);
+        document.getElementById('close-billing-modal').addEventListener('click', closeBillingModal);
+        document.getElementById('cancel-billing-btn').addEventListener('click', closeBillingModal);
+
+        document.getElementById('confirm-upgrade-btn').addEventListener('click', async () => {
+            try {
+                const headers = await window.getAuthHeaders();
+                const res = await fetch('/api/billing/upgrade', {
+                    method: 'POST',
+                    headers: { ...headers, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan: 'pro_unlimited' })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || '課金処理に失敗しました');
+                updateChatAccessUI(data.user);
+                closeBillingModal();
+                showToast(data.message || '課金が完了しました！');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+
+        // --- 管理者パネル処理 ---
+        const adminModal = document.getElementById('admin-modal');
+        const adminUsersList = document.getElementById('admin-users-list');
+        const adminChatViewer = document.getElementById('admin-chat-viewer');
+        let selectedAdminTargetUid = null;
+
+        async function loadAdminUsers() {
+            adminUsersList.innerHTML = '<div style="padding: 1rem; font-size: 0.85rem; color: var(--text-sub);">読み込み中...</div>';
+            try {
+                const headers = await window.getAuthHeaders();
+                const res = await fetch('/api/admin/users', { headers });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || '取得失敗');
+
+                adminUsersList.innerHTML = '';
+                if (!data.users || data.users.length === 0) {
+                    adminUsersList.innerHTML = '<div style="padding: 1rem; font-size: 0.85rem;">利用者がいません。</div>';
+                    return;
+                }
+
+                for (const u of data.users) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'admin-user-item' + (u.uid === selectedAdminTargetUid ? ' active' : '');
+                    const planText = u.role === 'admin' ? '管理者' : (u.isPro ? 'PRO無制限' : `通常 (${u.chatCount}/5回)`);
+                    btn.innerHTML = `
+                        <strong>${u.displayName}</strong>
+                        <span style="font-size: 0.75rem; color: var(--text-sub);">${u.email}</span>
+                        <span style="font-size: 0.75rem; font-weight: 700;">${planText}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        selectedAdminTargetUid = u.uid;
+                        loadAdminUsers();
+                        viewTargetUserChats(u.uid);
+                    });
+                    adminUsersList.appendChild(btn);
+                }
+            } catch (err) {
+                adminUsersList.innerHTML = `<div style="padding: 1rem; color: #b91c1c; font-size: 0.85rem;">${err.message}</div>`;
+            }
+        }
+
+        async function viewTargetUserChats(targetUid) {
+            adminChatViewer.innerHTML = '<div style="color: var(--text-sub); font-size: 0.9rem;">チャット履歴を読み込み中...</div>';
+            try {
+                const headers = await window.getAuthHeaders();
+                const res = await fetch(`/api/admin/users/${encodeURIComponent(targetUid)}/chats`, { headers });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || '履歴取得失敗');
+
+                const tu = data.targetUser;
+                const headerBox = document.createElement('div');
+                headerBox.style.cssText = 'padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); font-size: 0.85rem;';
+                headerBox.innerHTML = `
+                    <strong>${tu.displayName}</strong> (${tu.email})<br>
+                    権限: <strong>${tu.role}</strong> / 課金: <strong>${tu.isPro ? 'あり' : 'なし'}</strong> / 利用回数: <strong>${tu.chatCount}回</strong>
+                `;
+                adminChatViewer.innerHTML = '';
+                adminChatViewer.appendChild(headerBox);
+
+                if (!data.messages || data.messages.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.color = 'var(--text-sub)';
+                    empty.textContent = 'この利用者のチャット履歴はありません。';
+                    adminChatViewer.appendChild(empty);
+                    return;
+                }
+
+                for (const m of data.messages) {
+                    const msgEl = document.createElement('div');
+                    msgEl.className = `message ${m.role === 'user' ? 'user' : 'assistant'}`;
+                    if (m.role === 'user') {
+                        msgEl.textContent = m.content + (m.mediaName ? ` [${m.mediaName}]` : '');
+                    } else {
+                        msgEl.innerHTML = m.content;
+                    }
+                    adminChatViewer.appendChild(msgEl);
+                }
+            } catch (err) {
+                adminChatViewer.innerHTML = `<div style="color: #b91c1c;">${err.message}</div>`;
+            }
+        }
+
+        document.getElementById('admin-open-btn').addEventListener('click', () => {
+            adminModal.classList.add('open');
+            loadAdminUsers();
+        });
+        document.getElementById('refresh-admin-users-btn').addEventListener('click', loadAdminUsers);
+        document.getElementById('close-admin-modal').addEventListener('click', () => adminModal.classList.remove('open'));
+        document.getElementById('close-admin-modal-footer').addEventListener('click', () => adminModal.classList.remove('open'));
+
         // --- 共通 AudioContext ---
         let audioCtx = null, masterOut = null;
         function getAudioContext() {
@@ -576,8 +964,8 @@
         });
 
         metronomeBtn.addEventListener('click', () => {
-            if (isPlaying) { stopMetronome(); metronomeBtn.textContent = "スタート"; metronomeBtn.classList.remove('ng'); }
-            else { startMetronome(); metronomeBtn.textContent = "ストップ"; metronomeBtn.classList.add('ng'); }
+            if (isPlaying) { stopMetronome(); metronomeBtn.textContent = "スタート"; metronomeBtn.classList.remove('danger'); }
+            else { startMetronome(); metronomeBtn.textContent = "ストップ"; metronomeBtn.classList.add('danger'); }
         });
 
         let beat = 0, metroTimer = null;
@@ -726,16 +1114,16 @@
             modalTitle.textContent = "🎹 ピアノ 楽譜エディタ";
             pianoSec.style.display = "flex";
             guitarSec.style.display = "none";
-            modal.style.display = "flex";
+            modal.classList.add('open');
         });
         document.getElementById('btn-open-guitar').addEventListener('click', () => {
             modalTitle.textContent = "🎸 ギター TAB譜エディタ";
             pianoSec.style.display = "none";
             guitarSec.style.display = "flex";
-            modal.style.display = "flex";
+            modal.classList.add('open');
         });
-        document.getElementById('btn-close-modal').addEventListener('click', () => modal.style.display = "none");
-        document.getElementById('btn-close-modal-footer').addEventListener('click', () => modal.style.display = "none");
+        document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
+        document.getElementById('btn-close-modal-footer').addEventListener('click', () => modal.classList.remove('open'));
 
         // --- ファイル選択表示 ---
         document.getElementById('media-file').addEventListener('change', (e) => {
@@ -743,9 +1131,14 @@
             document.getElementById('file-name').textContent = file ? file.name : "選択されていません";
         });
 
-        // --- チャット送信処理（既存のバックエンドAPIに合わせて必要に応じて調整してください） ---
+        // --- チャット送信処理 ---
         document.getElementById('chat-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!window.currentUserProfile) {
+                showToast('ログインしないとチャット機能を使えません', 'error');
+                return;
+            }
+
             const input = document.getElementById('user-input');
             const text = input.value.trim();
             const fileInput = document.getElementById('media-file');
@@ -764,17 +1157,40 @@
             document.getElementById('file-name').textContent = "選択されていません";
 
             try {
+                const headers = await window.getAuthHeaders();
                 const formData = new FormData();
                 formData.append("message", text);
-                if (file) formData.append("file", file);
+                if (file) formData.append("media", file);
 
-                const res = await fetch("/api/chat", { method: "POST", body: formData });
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers,
+                    body: formData
+                });
                 const data = await res.json();
+
+                if (!res.ok) {
+                    if (data.user) updateChatAccessUI(data.user);
+                    const errMsg = document.createElement('div');
+                    errMsg.className = 'message assistant';
+                    errMsg.innerHTML = data.error || "エラーが発生しました。";
+                    chatBox.appendChild(errMsg);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    if (data.code === 'CHAT_LIMIT_REACHED') {
+                        openBillingModal();
+                    }
+                    return;
+                }
+
                 const aiMsg = document.createElement('div');
                 aiMsg.className = 'message assistant';
                 aiMsg.innerHTML = data.reply || "応答を取得しました。";
                 chatBox.appendChild(aiMsg);
                 chatBox.scrollTop = chatBox.scrollHeight;
+
+                if (data.user) {
+                    updateChatAccessUI(data.user);
+                }
             } catch (err) {
                 const aiMsg = document.createElement('div');
                 aiMsg.className = 'message assistant';
@@ -807,6 +1223,7 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        window.firebaseAuth = auth;
         const provider = new GoogleAuthProvider();
 
         const loginBtn = document.getElementById("login-btn");
@@ -828,15 +1245,17 @@
             showToast("ログアウトしました");
         });
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (user) {
                 userInfo.textContent = `${user.displayName} さん`;
                 loginBtn.style.display = "none";
                 logoutBtn.style.display = "inline-block";
+                await window.loadUserSessionData();
             } else {
                 userInfo.textContent = "未ログイン";
                 loginBtn.style.display = "inline-block";
                 logoutBtn.style.display = "none";
+                window.loadUserSessionData();
             }
         });
     </script>
