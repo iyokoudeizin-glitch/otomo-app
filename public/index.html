@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>otomo - AI音楽学習 &amp; 楽譜プラットフォーム</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap)" rel="stylesheet">
     <style>
         :root {
             --primary-color: #4f46e5;
@@ -221,6 +221,73 @@
         .metronome-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
         input[type="range"] { flex: 1; }
 
+        /* 楽譜読み取り＆リアルタイム演奏判定スタイル */
+        .practice-box {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 10px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .practice-target-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+        }
+        .practice-target-note {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+        .practice-verdict {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+        .practice-verdict.ok { background: #065f46; color: #6ee7b7; }
+        .practice-verdict.off { background: #7f1d1d; color: #fca5a5; }
+        .practice-sub-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-family: var(--font-mono);
+        }
+        .note-sequence {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            max-height: 76px;
+            overflow-y: auto;
+            padding: 0.35rem;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        .note-chip {
+            padding: 0.18rem 0.45rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .note-chip.current {
+            background: var(--primary-color);
+            color: #fff;
+            font-weight: 700;
+        }
+        .note-chip.passed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
         /* チューナー スタイル */
         .tuner-display {
             display: flex;
@@ -432,6 +499,54 @@
                 </div>
             </div>
 
+            <!-- 楽譜読み取り＆リアルタイム演奏判定 -->
+            <div class="card">
+                <div class="card-header">🎼 楽譜読み取り＆リアルタイム演奏判定</div>
+                <div class="card-body">
+                    <div style="display:flex; flex-direction:column; gap:0.35rem;">
+                        <label for="practice-instrument" style="font-size:0.8rem; font-weight:700; color:var(--text-sub);">演奏楽器</label>
+                        <select id="practice-instrument">
+                            <option value="piano">ピアノ</option>
+                            <option value="flute">フルート（C管）</option>
+                            <option value="trumpet">トランペット（B♭管）</option>
+                            <option value="alto_sax">アルトサックス（E♭管）</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                        <label class="file-input-label" style="width:100%; justify-content:center;">
+                            📄 楽譜画像・楽譜ファイルを選択
+                            <input type="file" id="sheet-file-input" accept="image/*,.pdf,.xml,.musicxml,.mxl,.txt" style="display:none;">
+                        </label>
+                        <div id="sheet-file-name" style="font-size:0.75rem; color:var(--text-sub); word-break:break-all;">楽譜ファイル未選択（音符追加も可能）</div>
+                        <button type="button" id="parse-sheet-btn">楽譜を読み取る</button>
+                    </div>
+
+                    <div style="display:flex; gap:0.4rem;">
+                        <input type="text" id="manual-note-input" placeholder="手入力例: C4 D4 E4 F4" style="flex:1; padding:0.45rem 0.65rem; border:1px solid var(--border-color); border-radius:8px; font-size:0.82rem; font-family:var(--font-mono);">
+                        <button type="button" class="secondary" id="add-manual-notes-btn">音符追加</button>
+                    </div>
+
+                    <div class="note-sequence" id="note-sequence"></div>
+
+                    <div class="practice-box">
+                        <div class="practice-target-row">
+                            <span class="practice-target-note" id="practice-target-display">--</span>
+                            <span class="practice-verdict" id="practice-verdict">待機中</span>
+                        </div>
+                        <div class="practice-sub-info">
+                            <span id="practice-heard-display">検出音: --</span>
+                            <span id="practice-diff-display">ズレ: --</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:0.5rem;">
+                        <button type="button" class="success" id="practice-mic-btn" style="flex:1;">🎤 演奏判定スタート</button>
+                        <button type="button" class="secondary" id="practice-reset-btn">最初へ</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Webチューナー -->
             <div class="card">
                 <div class="card-header">🎸 Webチューナー</div>
@@ -448,21 +563,6 @@
                         </div>
                     </div>
                     <button type="button" id="tuner-btn">マイクを起動</button>
-                </div>
-            </div>
-
-            <!-- 音感トレ・コード聞き分けミニゲーム機能カード -->
-            <div class="card">
-                <div class="card-header">🎧 音感トレ・コード聞き分け</div>
-                <div class="card-body">
-                    <p style="font-size: 0.85rem; color: var(--text-sub);">鳴ったコードが「明るい（メジャー）」か「暗い（マイナー）」か当てよう！</p>
-                    <div style="text-align: center; font-weight: 500; font-size: 0.9rem;" id="game-status">音を鳴らしてスタート！</div>
-                    <button type="button" class="success" id="play-game-chord">▶ コードを鳴らす</button>
-                    <div style="display: flex; gap: 0.5rem;" id="game-buttons">
-                        <button type="button" class="secondary" style="flex:1;" onclick="checkGameAnswer('major')">✨ メジャー</button>
-                        <button type="button" class="secondary" style="flex:1;" onclick="checkGameAnswer('minor')">🌙 マイナー</button>
-                    </div>
-                    <div id="game-result" style="font-size: 0.85rem; font-weight: bold; text-align: center; min-height: 1.2rem;"></div>
                 </div>
             </div>
 
@@ -632,7 +732,7 @@
 
     <div id="toast" class="toast">完了しました！</div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js](https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js)"></script>
 
     <script>
         // --- 共通 AudioContext ---
@@ -726,6 +826,283 @@
 
         function stopMetronome() { clearInterval(metroTimer); isPlaying = false; }
 
+        // --- 共通ピッチ検出 ---
+        const noteStrings = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+        function autoCorrelate(buf, sampleRate) {
+            let SIZE = buf.length, rms = 0;
+            for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+            rms = Math.sqrt(rms / SIZE);
+            if (rms < 0.01) return -1;
+            let r1 = 0, r2 = SIZE - 1, thres = 0.2;
+            for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+            for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+            buf = buf.slice(r1, r2);
+            SIZE = buf.length;
+            let c = new Array(SIZE).fill(0);
+            for (let i = 0; i < SIZE; i++) for (let j = 0; j < SIZE - i; j++) c[i] += buf[j] * buf[j + i];
+            let d = 0; while (d < SIZE - 1 && c[d] > c[d + 1]) d++;
+            let maxval = -1, maxpos = -1;
+            for (let i = d; i < SIZE; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+            if (maxpos <= 0) return -1;
+            return sampleRate / maxpos;
+        }
+
+        // --- 楽譜読み取り＆リアルタイム演奏判定 ---
+        const practiceInstrumentEl = document.getElementById('practice-instrument');
+        const sheetFileInputEl = document.getElementById('sheet-file-input');
+        const sheetFileNameEl = document.getElementById('sheet-file-name');
+        const parseSheetBtn = document.getElementById('parse-sheet-btn');
+        const manualNoteInputEl = document.getElementById('manual-note-input');
+        const addManualNotesBtn = document.getElementById('add-manual-notes-btn');
+        const noteSequenceEl = document.getElementById('note-sequence');
+        const practiceTargetDisplayEl = document.getElementById('practice-target-display');
+        const practiceVerdictEl = document.getElementById('practice-verdict');
+        const practiceHeardDisplayEl = document.getElementById('practice-heard-display');
+        const practiceDiffDisplayEl = document.getElementById('practice-diff-display');
+        const practiceMicBtn = document.getElementById('practice-mic-btn');
+        const practiceResetBtn = document.getElementById('practice-reset-btn');
+
+        let practiceNotes = [
+            { note: 'C4', beats: 1 },
+            { note: 'D4', beats: 1 },
+            { note: 'E4', beats: 1 },
+            { note: 'F4', beats: 1 }
+        ];
+        let currentNoteIdx = 0;
+        let matchHoldFrames = 0;
+        let practiceMicStream = null;
+        let practiceAnalyser = null;
+        let practiceIsRunning = false;
+        let practiceRafId = null;
+
+        function writtenNoteToMidi(noteStr) {
+            if (!noteStr) return null;
+            const trimmed = String(noteStr).trim();
+            if (trimmed.toUpperCase() === 'REST') return null;
+            const m = trimmed.match(/^([A-Ga-g])([#b♯♭]?)(-?\d)$/);
+            if (!m) return null;
+            const baseMap = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+            let semitone = baseMap[m[1].toUpperCase()];
+            if (m[2] === '#' || m[2] === '♯') semitone += 1;
+            if (m[2] === 'b' || m[2] === '♭') semitone -= 1;
+            const octave = parseInt(m[3], 10);
+            return (octave + 1) * 12 + semitone;
+        }
+
+        function midiToFullNoteName(midi) {
+            const idx = ((midi % 12) + 12) % 12;
+            const oct = Math.floor(midi / 12) - 1;
+            return `${noteStrings[idx]}${oct}`;
+        }
+
+        // 記譜音MIDIを実音MIDIに変換（Bb管: -2半音, Eb管: -9半音, C管/ピアノ: 0半音）
+        function getTargetSoundingMidi() {
+            const item = practiceNotes[currentNoteIdx];
+            if (!item) return null;
+            const writtenMidi = writtenNoteToMidi(item.note);
+            if (writtenMidi === null) return null;
+            const inst = practiceInstrumentEl.value;
+            if (inst === 'trumpet') return writtenMidi - 2;
+            if (inst === 'alto_sax') return writtenMidi - 9;
+            return writtenMidi;
+        }
+
+        function renderPracticeSequence() {
+            noteSequenceEl.innerHTML = '';
+            if (!practiceNotes.length) {
+                noteSequenceEl.innerHTML = `<span style="font-size:0.78rem; color:var(--text-sub);">音符がありません</span>`;
+                practiceTargetDisplayEl.textContent = "--";
+                return;
+            }
+            practiceNotes.forEach((item, idx) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'note-chip' + (idx === currentNoteIdx ? ' current' : idx < currentNoteIdx ? ' passed' : '');
+                chip.textContent = `${item.note} (${item.beats}拍)`;
+                chip.addEventListener('click', () => {
+                    currentNoteIdx = idx;
+                    matchHoldFrames = 0;
+                    renderPracticeSequence();
+                    updateTargetHeader();
+                });
+                noteSequenceEl.appendChild(chip);
+            });
+            updateTargetHeader();
+        }
+
+        function updateTargetHeader() {
+            const item = practiceNotes[currentNoteIdx];
+            if (!item) {
+                practiceTargetDisplayEl.textContent = "--";
+                return;
+            }
+            if (String(item.note).toUpperCase() === 'REST') {
+                practiceTargetDisplayEl.textContent = "休符 (REST)";
+                return;
+            }
+            const soundingMidi = getTargetSoundingMidi();
+            const inst = practiceInstrumentEl.value;
+            if (inst === 'trumpet' || inst === 'alto_sax') {
+                practiceTargetDisplayEl.textContent = `${item.note} (実音 ${midiToFullNoteName(soundingMidi)})`;
+            } else {
+                practiceTargetDisplayEl.textContent = item.note;
+            }
+        }
+
+        practiceInstrumentEl.addEventListener('change', () => {
+            matchHoldFrames = 0;
+            updateTargetHeader();
+        });
+
+        sheetFileInputEl.addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            sheetFileNameEl.textContent = f ? f.name : "楽譜ファイル未選択（音符追加も可能）";
+        });
+
+        parseSheetBtn.addEventListener('click', async () => {
+            const file = sheetFileInputEl.files[0];
+            if (!file) {
+                showToast("先に楽譜の画像またはファイルを選択してください", "error");
+                return;
+            }
+            parseSheetBtn.disabled = true;
+            parseSheetBtn.textContent = "読み取り中...";
+            try {
+                const fd = new FormData();
+                fd.append("sheet", file);
+                const res = await fetch("/api/parse-sheet", { method: "POST", body: fd });
+                const data = await res.json();
+                if (!res.ok || !Array.isArray(data.notes) || !data.notes.length) {
+                    throw new Error(data.error || "音符を抽出できませんでした");
+                }
+                practiceNotes = data.notes;
+                currentNoteIdx = 0;
+                matchHoldFrames = 0;
+                renderPracticeSequence();
+                showToast(`楽譜から ${practiceNotes.length} 個の音符を読み取りました！`);
+            } catch (err) {
+                showToast(err.message || "楽譜の読み取りに失敗しました", "error");
+            } finally {
+                parseSheetBtn.disabled = false;
+                parseSheetBtn.textContent = "楽譜を読み取る";
+            }
+        });
+
+        addManualNotesBtn.addEventListener('click', () => {
+            const tokens = manualNoteInputEl.value
+                .split(/[\s,、]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            const valid = tokens.filter(t => t.toUpperCase() === 'REST' || writtenNoteToMidi(t) !== null);
+            if (!valid.length) {
+                showToast("例: C4 D4 E4 F4 の形式で入力してください", "error");
+                return;
+            }
+            practiceNotes = valid.map(t => ({ note: t, beats: 1 }));
+            currentNoteIdx = 0;
+            matchHoldFrames = 0;
+            renderPracticeSequence();
+            showToast(`${practiceNotes.length} 個の音符をセットしました`);
+        });
+
+        practiceResetBtn.addEventListener('click', () => {
+            currentNoteIdx = 0;
+            matchHoldFrames = 0;
+            practiceVerdictEl.textContent = "待機中";
+            practiceVerdictEl.className = "practice-verdict";
+            practiceHeardDisplayEl.textContent = "検出音: --";
+            practiceDiffDisplayEl.textContent = "ズレ: --";
+            renderPracticeSequence();
+        });
+
+        practiceMicBtn.addEventListener('click', async () => {
+            if (practiceIsRunning) {
+                stopPracticeMic();
+            } else {
+                await startPracticeMic();
+            }
+        });
+
+        async function startPracticeMic() {
+            if (!practiceNotes.length) {
+                showToast("先に音符を読み取るかセットしてください", "error");
+                return;
+            }
+            try {
+                practiceMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                const ctx = getAudioContext();
+                const source = ctx.createMediaStreamSource(practiceMicStream);
+                practiceAnalyser = ctx.createAnalyser();
+                practiceAnalyser.fftSize = 2048;
+                source.connect(practiceAnalyser);
+                practiceIsRunning = true;
+                matchHoldFrames = 0;
+                practiceMicBtn.textContent = "⏹ 判定を停止";
+                practiceMicBtn.classList.remove('success');
+                practiceMicBtn.classList.add('danger');
+                evaluateRealtimePractice();
+            } catch (err) {
+                showToast("マイクへのアクセスを許可してください", "error");
+            }
+        }
+
+        function stopPracticeMic() {
+            practiceIsRunning = false;
+            if (practiceRafId) cancelAnimationFrame(practiceRafId);
+            if (practiceMicStream) {
+                practiceMicStream.getTracks().forEach(t => t.stop());
+                practiceMicStream = null;
+            }
+            practiceMicBtn.textContent = "🎤 演奏判定スタート";
+            practiceMicBtn.classList.remove('danger');
+            practiceMicBtn.classList.add('success');
+        }
+
+        function evaluateRealtimePractice() {
+            if (!practiceIsRunning || !practiceAnalyser) return;
+            const buf = new Float32Array(practiceAnalyser.fftSize);
+            practiceAnalyser.getFloatTimeDomainData(buf);
+            const freq = autoCorrelate(buf, getAudioContext().sampleRate);
+            const targetMidi = getTargetSoundingMidi();
+
+            if (freq > 50 && freq < 1600 && targetMidi !== null) {
+                const exactMidiFloat = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
+                const nearestMidi = Math.round(exactMidiFloat);
+                const diffCents = Math.round((exactMidiFloat - targetMidi) * 100);
+
+                practiceHeardDisplayEl.textContent = `検出音: ${midiToFullNoteName(nearestMidi)} (${freq.toFixed(1)}Hz)`;
+                practiceDiffDisplayEl.textContent = `ズレ: ${diffCents >= 0 ? '+' : ''}${diffCents} cent`;
+
+                if (Math.abs(diffCents) <= 35) {
+                    matchHoldFrames++;
+                    practiceVerdictEl.textContent = "〇 音程ぴったり！";
+                    practiceVerdictEl.className = "practice-verdict ok";
+
+                    if (matchHoldFrames >= 5) {
+                        matchHoldFrames = 0;
+                        if (currentNoteIdx < practiceNotes.length - 1) {
+                            currentNoteIdx++;
+                            renderPracticeSequence();
+                        } else {
+                            practiceVerdictEl.textContent = "🎉 最後まで演奏達成！";
+                            stopPracticeMic();
+                            showToast("楽譜の最後まで演奏できました！");
+                            return;
+                        }
+                    }
+                } else {
+                    matchHoldFrames = 0;
+                    practiceVerdictEl.textContent = diffCents > 35 ? "△ 少し高い" : "▽ 少し低い";
+                    practiceVerdictEl.className = "practice-verdict off";
+                }
+            }
+
+            practiceRafId = requestAnimationFrame(evaluateRealtimePractice);
+        }
+
+        renderPracticeSequence();
+
         // --- Webチューナー機能 ---
         let tunerStream = null, tunerAnalyser = null, tunerIsListening = false, tunerAnimationId = null;
         const tunerBtn = document.getElementById('tuner-btn');
@@ -733,7 +1110,6 @@
         const tunerFreqEl = document.getElementById('tuner-freq');
         const tunerCentsEl = document.getElementById('tuner-cents');
         const tunerPointerEl = document.getElementById('tuner-pointer');
-        const noteStrings = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
         tunerBtn.addEventListener('click', async () => {
             if (tunerIsListening) stopTuner(); else await startTuner();
@@ -768,25 +1144,6 @@
             tunerPointerEl.style.left = "50%";
         }
 
-        function autoCorrelate(buf, sampleRate) {
-            let SIZE = buf.length, rms = 0;
-            for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
-            rms = Math.sqrt(rms / SIZE);
-            if (rms < 0.01) return -1;
-            let r1 = 0, r2 = SIZE - 1, thres = 0.2;
-            for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
-            for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
-            buf = buf.slice(r1, r2);
-            SIZE = buf.length;
-            let c = new Array(SIZE).fill(0);
-            for (let i = 0; i < SIZE; i++) for (let j = 0; j < SIZE - i; j++) c[i] += buf[j] * buf[j + i];
-            let d = 0; while (d < SIZE - 1 && c[d] > c[d + 1]) d++;
-            let maxval = -1, maxpos = -1;
-            for (let i = d; i < SIZE; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
-            if (maxpos <= 0) return -1;
-            return sampleRate / maxpos;
-        }
-
         function updateTuner() {
             if (!tunerIsListening || !tunerAnalyser) return;
             const buf = new Float32Array(tunerAnalyser.fftSize);
@@ -803,28 +1160,6 @@
                 tunerPointerEl.style.left = (50 + clamped) + "%";
             }
             tunerAnimationId = requestAnimationFrame(updateTuner);
-        }
-
-        // --- 音感トレミニゲーム ---
-        let currentChordType = null;
-        document.getElementById('play-game-chord').addEventListener('click', () => {
-            currentChordType = Math.random() < 0.5 ? 'major' : 'minor';
-            const rootMidi = 60 + Math.floor(Math.random() * 12);
-            const intervals = currentChordType === 'major' ? [0, 4, 7] : [0, 3, 7];
-            intervals.forEach(semi => {
-                playTone(rootMidi + semi, 1.1, 0, 'triangle', 0.2);
-            });
-            document.getElementById('game-status').textContent = "どちらの音だったかな？";
-            document.getElementById('game-result').textContent = "";
-        });
-
-        function checkGameAnswer(ans) {
-            const resEl = document.getElementById('game-result');
-            if (!currentChordType) {
-                resEl.textContent = "先に「コードを鳴らす」を押してね！";
-                return;
-            }
-            resEl.textContent = (ans === currentChordType) ? "🎉 正解！" : `惜しい！正解は${currentChordType === 'major' ? 'メジャー' : 'マイナー'}でした`;
         }
 
         // --- モーダル開閉 ---
@@ -1527,14 +1862,14 @@
 
     <!-- Firebase Google認証 & Firestoreチャット履歴保存 + 管理者機能 -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { initializeApp } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js)";
         import {
             getAuth,
             GoogleAuthProvider,
             signInWithPopup,
             signOut,
             onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js)";
         import {
             getFirestore,
             doc,
@@ -1546,7 +1881,7 @@
             orderBy,
             writeBatch,
             serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+        } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js)";
 
         // ★ ここに管理者として扱いたいGoogleアカウントのメールアドレスを設定してください
         const ADMIN_EMAILS = [
