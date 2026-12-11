@@ -119,60 +119,105 @@ async function retryOperation(fn, retries = 3, delay = 2000) {
     }
 }
 
+function guessMimeType(file) {
+    if (file.mimetype && file.mimetype !== 'application/octet-stream') {
+        return file.mimetype;
+    }
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const map = {
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.webp': 'image/webp',
+        '.gif': 'image/gif',
+        '.pdf': 'application/pdf',
+        '.xml': 'application/xml',
+        '.musicxml': 'application/xml',
+        '.mxl': 'application/vnd.recordare.musicxml',
+        '.txt': 'text/plain'
+    };
+    return map[ext] || 'application/octet-stream';
+}
+
 app.post('/api/parse-sheet', upload.single('sheet'), async (req, res) => {
     const file = req.file;
-    try {
-        if (!file) {
-            return res.status(400).json({ error: '楽譜の画像またはファイルをアップロードしてください。' });
-        }
+    if (!file) {
+        return res.status(400).json({ error: '楽譜ファイルまたは画像を選択してください。' });
+    }
 
+    try {
+        const mimeType = guessMimeType(file);
         const fileBuffer = fs.readFileSync(file.path);
-        const base64Data = fileBuffer.toString('base64');
-        const mimeType = file.mimetype || 'image/png';
+        const isTextLike = mimeType.startsWith('text/') || mimeType.includes('xml');
+
+        const prompt = `この楽譜画像または楽譜ファイルから、演奏順に単音または休符の音符列を抽出してください。
+必ず次のJSON形式のみで出力し、マークダウンのコードブロックや説明文は一切含めないでください:
+{"notes":[{"note":"C4","beats":1},{"note":"D4","beats":1},{"note":"REST","beats":1}]}
+
+ルール:
+- 音名は英音名＋オクターブ番号（例: C4, C#4, Db4, F#5, Bb3）で表記してください。
+- 休符は "REST" としてください。
+- beats は4分音符を1とした拍数（例: 全音符=4, 2分=2, 4分=1, 8分=0.5, 16分=0.25）にしてください。`;
+
+        let contents;
+        if (isTextLike) {
+            const textContent = fileBuffer.toString('utf8').slice(0, 120000);
+            contents = `${prompt}\n\n--- 楽譜データ ---\n${textContent}`;
+        } else {
+            contents = [
+                prompt,
+                {
+                    inlineData: {
+                        data: fileBuffer.toString('base64'),
+                        mimeType
+                    }
+                }
+            ];
+        }
 
         let response;
         await retryOperation(async () => {
             response = await ai.models.generateContent({
                 model: 'gemini-3.6-flash',
-                contents: [
-                    {
-                        inlineData: {
-                            data: base64Data,
-                            mimeType
-                        }
-                    },
-                    `この楽譜（画像または楽譜ファイル）から演奏順の音符を読み取り、JSON配列のみで出力してください。
-各要素は {"note":"C4","beats":1} の形式にしてください。
-- note は音名とオクターブ（例: "C4", "D4", "Eb4", "F#4", "G4", "A4", "Bb4"）。休符の場合は "REST"。
-- beats は4分音符を1とした拍数（全音符=4, 2分=2, 4分=1, 8分=0.5, 16分=0.25）。
-コードや説明文、マークダウン記号は一切含めず、純粋なJSON配列だけを返してください。`
-                ]
+                contents
             });
         });
 
-        const rawText = (response.text || '').trim()
+        const rawText = (response.text || '').trim();
+        const cleaned = rawText
             .replace(/^```json\s*/i, '')
             .replace(/^```\s*/i, '')
-            .replace(/```$/i, '')
+            .replace(/\s*```$/i, '')
             .trim();
 
-        const parsed = JSON.parse(rawText);
-        if (!Array.isArray(parsed)) {
-            throw new Error('配列形式ではありません');
+        let parsed;
+        try {
+            parsed = JSON.parse(cleaned);
+        } catch (e) {
+            const match = cleaned.match(/\{[\s\S]*\}/);
+            if (!match) {
+                throw new Error('楽譜データの解析に失敗しました。');
+            }
+            parsed = JSON.parse(match[0]);
         }
 
-        const notes = parsed
-            .map((item, idx) => ({
-                id: idx + 1,
-                note: String(item.note || 'C4').trim(),
-                beats: Math.max(0.25, Number(item.beats) || 1)
-            }))
-            .filter(item => item.note.length > 0);
+        const notes = Array.isArray(parsed.notes)
+            ? parsed.notes
+                .map(n => ({
+                    note: String(n.note || '').trim(),
+                    beats: Number(n.beats) > 0 ? Number(n.beats) : 1
+                }))
+                .filter(n => n.note.length > 0)
+            : [];
+
+        if (!notes.length) {
+            return res.status(422).json({ error: '楽譜から音符を読み取れませんでした。別の画像・ファイルでお試しください。' });
+        }
 
         res.json({ notes });
     } catch (error) {
-        console.error('Sheet parse error:', error);
-        res.status(500).json({ error: '楽譜の読み取りに失敗しました。別の画像・ファイルでお試しください。' });
+        console.error('Sheet Parse Error:', error);
+        res.status(500).json({ error: '楽譜の読み取りに失敗しました。' });
     } finally {
         if (file && file.path && fs.existsSync(file.path)) {
             fs.unlink(file.path, () => {});
