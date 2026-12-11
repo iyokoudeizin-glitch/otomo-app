@@ -44,6 +44,17 @@
         header h1 { font-size: 1.25rem; color: var(--primary-color); font-weight: 700; }
         header p { font-size: 0.875rem; color: var(--text-sub); }
 
+        .admin-badge {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: none;
+        }
+
         .main-container {
             display: flex;
             flex: 1;
@@ -75,6 +86,8 @@
             align-items: center;
             font-size: 0.82rem;
             color: var(--text-sub);
+            gap: 0.5rem;
+            flex-wrap: wrap;
         }
 
         #chat-box {
@@ -249,7 +262,7 @@
         .launch-btn:hover { border-color: var(--primary-color); background: #e0e7ff; color: var(--primary-color); }
 
         /* モーダル画面 */
-        #instrument-modal {
+        #instrument-modal, #admin-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1.5rem;
         }
@@ -343,6 +356,17 @@
         .fret.mute { color: #fca5a5; background: #2a1016; border-color: #7f1d1d; }
         .fret.open { color: #6ee7b7; background: #0b2a22; border-color: #065f46; }
 
+        .admin-user-item {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            background: #f8fafc;
+        }
+
         .toast {
             position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white;
             padding: 10px 18px; border-radius: 8px; font-weight: 500; font-size: 0.9rem;
@@ -362,7 +386,9 @@
             <p>AI Music Learning &amp; Sheet Music Platform</p>
         </div>
         <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span id="admin-badge" class="admin-badge">👑 管理者</span>
             <span id="user-info" style="font-size: 0.85rem; color: var(--text-sub);">未ログイン</span>
+            <button type="button" id="open-admin-btn" class="secondary" style="display: none;">管理者パネル</button>
             <button type="button" id="login-btn">Googleでログイン</button>
             <button type="button" id="logout-btn" class="secondary" style="display: none;">ログアウト</button>
         </div>
@@ -453,6 +479,23 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理者パネルモーダル -->
+    <div id="admin-modal">
+        <div class="modal-content" style="max-width: 780px; height: 80vh;">
+            <div class="modal-header">
+                <h2>👑 管理者パネル（ユーザー履歴管理）</h2>
+                <button type="button" class="secondary" id="btn-close-admin">閉じる</button>
+            </div>
+            <div class="modal-body" id="admin-panel-body">
+                <p style="font-size: 0.88rem; color: var(--text-sub);">保存されているユーザーごとのチャット履歴一覧です。</p>
+                <div id="admin-user-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary" id="btn-close-admin-footer">閉じる</button>
             </div>
         </div>
     </div>
@@ -1009,7 +1052,6 @@
             infoEl.textContent = `選択中: #${selectedIndex + 1} [${names}] (${item.dur}拍${flags ? ' / ' + flags : ''})`;
         }
 
-        // キャンバスクリックで要素を選択
         document.getElementById('staffCanvas').addEventListener('click', (e) => {
             const canvas = e.currentTarget;
             const rect = canvas.getBoundingClientRect();
@@ -1034,7 +1076,6 @@
             }
         });
 
-        // 選択要素の個別編集操作
         document.getElementById('sel-pitch-up').addEventListener('click', () => {
             const item = scoreItems[selectedIndex];
             if (!item || item.kind !== 'note') return;
@@ -1484,7 +1525,7 @@
         });
     </script>
 
-    <!-- Firebase Google認証 & Firestoreチャット履歴保存 -->
+    <!-- Firebase Google認証 & Firestoreチャット履歴保存 + 管理者機能 -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
         import {
@@ -1496,6 +1537,8 @@
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
         import {
             getFirestore,
+            doc,
+            setDoc,
             collection,
             addDoc,
             getDocs,
@@ -1504,6 +1547,11 @@
             writeBatch,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        // ★ ここに管理者として扱いたいGoogleアカウントのメールアドレスを設定してください
+        const ADMIN_EMAILS = [
+            "your-admin-email@gmail.com"
+        ];
 
         const firebaseConfig = {
             apiKey: "AIzaSyA5TNR7IeU8ehTrXg7mPTGX2kwmSxbWoz0",
@@ -1522,6 +1570,10 @@
 
         const loginBtn = document.getElementById("login-btn");
         const logoutBtn = document.getElementById("logout-btn");
+        const openAdminBtn = document.getElementById("open-admin-btn");
+        const adminBadge = document.getElementById("admin-badge");
+        const adminModal = document.getElementById("admin-modal");
+        const adminUserList = document.getElementById("admin-user-list");
         const userInfo = document.getElementById("user-info");
         const historyStatus = document.getElementById("history-status");
         const clearHistoryBtn = document.getElementById("clear-history-btn");
@@ -1536,7 +1588,13 @@
             return hasGoogle ? user : null;
         }
 
+        function isAdminUser(user) {
+            if (!user || !user.email) return false;
+            return ADMIN_EMAILS.includes(user.email.toLowerCase());
+        }
+
         let verifiedUser = null;
+        let isAdmin = false;
 
         function resetChatToWelcome() {
             chatBox.innerHTML = `<div class="message assistant">${DEFAULT_WELCOME_HTML}</div>`;
@@ -1552,6 +1610,20 @@
             }
             chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function upsertUserProfile(user) {
+            if (!user || !user.uid) return;
+            try {
+                await setDoc(doc(db, "users", user.uid), {
+                    displayName: user.displayName || "名前未設定",
+                    email: user.email || "",
+                    role: isAdminUser(user) ? "admin" : "user",
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                console.error("ユーザー情報更新エラー:", err);
+            }
         }
 
         async function saveChatMessage(role, content, isHtml = false) {
@@ -1588,6 +1660,79 @@
             }
         }
 
+        async function deleteUserChats(targetUid) {
+            const q = query(collection(db, "users", targetUid, "chats"));
+            const snap = await getDocs(q);
+            const batch = writeBatch(db);
+            snap.forEach(docSnap => batch.delete(docSnap.ref));
+            await batch.commit();
+        }
+
+        async function renderAdminUserList() {
+            adminUserList.innerHTML = `<p style="font-size:0.85rem; color:var(--text-sub);">読み込み中...</p>`;
+            try {
+                const usersSnap = await getDocs(collection(db, "users"));
+                adminUserList.innerHTML = "";
+
+                if (usersSnap.empty) {
+                    adminUserList.innerHTML = `<p style="font-size:0.85rem; color:var(--text-sub);">ユーザーデータがありません。</p>`;
+                    return;
+                }
+
+                for (const uDoc of usersSnap.docs) {
+                    const uData = uDoc.data();
+                    const uid = uDoc.id;
+                    const chatsSnap = await getDocs(collection(db, "users", uid, "chats"));
+
+                    const row = document.createElement("div");
+                    row.className = "admin-user-item";
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight:700; font-size:0.9rem;">${uData.displayName || "名前未設定"} ${uData.role === "admin" ? "👑" : ""}</div>
+                            <div style="font-size:0.78rem; color:var(--text-sub);">${uData.email || ""} / UID: ${uid}</div>
+                            <div style="font-size:0.8rem; color:var(--primary-color); margin-top:0.2rem;">保存チャット数: ${chatsSnap.size}件</div>
+                        </div>
+                        <div style="display:flex; gap:0.4rem;">
+                            <button type="button" class="secondary view-user-chats-btn">履歴を見る</button>
+                            <button type="button" class="danger del-user-chats-btn">履歴削除</button>
+                        </div>
+                    `;
+
+                    row.querySelector(".view-user-chats-btn").addEventListener("click", () => {
+                        const previewLines = chatsSnap.docs.map(d => {
+                            const m = d.data();
+                            const plain = (m.content || "").replace(/<[^>]+>/g, "");
+                            return `[${m.role}] ${plain}`;
+                        });
+                        alert(previewLines.length ? previewLines.join("\n\n") : "チャット履歴はありません。");
+                    });
+
+                    row.querySelector(".del-user-chats-btn").addEventListener("click", async () => {
+                        if (!confirm(`${uData.displayName || uid} さんの履歴を削除しますか？`)) return;
+                        await deleteUserChats(uid);
+                        if (verifiedUser && verifiedUser.uid === uid) {
+                            await loadUserChatHistory();
+                        }
+                        await renderAdminUserList();
+                        showToast("ユーザーの履歴を削除しました");
+                    });
+
+                    adminUserList.appendChild(row);
+                }
+            } catch (err) {
+                console.error("管理者一覧取得エラー:", err);
+                adminUserList.innerHTML = `<p style="color:#b91c1c; font-size:0.85rem;">一覧の取得に失敗しました（Firestoreルールをご確認ください）。</p>`;
+            }
+        }
+
+        document.getElementById("open-admin-btn").addEventListener("click", async () => {
+            if (!isAdmin) return;
+            adminModal.style.display = "flex";
+            await renderAdminUserList();
+        });
+        document.getElementById("btn-close-admin").addEventListener("click", () => adminModal.style.display = "none");
+        document.getElementById("btn-close-admin-footer").addEventListener("click", () => adminModal.style.display = "none");
+
         clearHistoryBtn.addEventListener("click", async () => {
             resetChatToWelcome();
             if (!verifiedUser || !verifiedUser.uid) {
@@ -1595,11 +1740,7 @@
                 return;
             }
             try {
-                const q = query(collection(db, "users", verifiedUser.uid, "chats"));
-                const snap = await getDocs(q);
-                const batch = writeBatch(db);
-                snap.forEach(docSnap => batch.delete(docSnap.ref));
-                await batch.commit();
+                await deleteUserChats(verifiedUser.uid);
                 historyStatus.textContent = `${verifiedUser.displayName || "ログイン中"} さんの保存済み履歴（0件）`;
                 showToast("チャット履歴を削除しました");
             } catch (err) {
@@ -1620,6 +1761,8 @@
 
         logoutBtn.addEventListener("click", async () => {
             verifiedUser = null;
+            isAdmin = false;
+            adminModal.style.display = "none";
             resetChatToWelcome();
             await signOut(auth);
             showToast("ログアウトしました");
@@ -1627,15 +1770,23 @@
 
         onAuthStateChanged(auth, async (user) => {
             verifiedUser = getVerifiedGoogleUser(user);
+            isAdmin = verifiedUser ? isAdminUser(verifiedUser) : false;
+
             if (verifiedUser) {
                 userInfo.textContent = `${verifiedUser.displayName} さん`;
                 loginBtn.style.display = "none";
                 logoutBtn.style.display = "inline-block";
+                adminBadge.style.display = isAdmin ? "inline-block" : "none";
+                openAdminBtn.style.display = isAdmin ? "inline-block" : "none";
+                await upsertUserProfile(verifiedUser);
                 await loadUserChatHistory();
             } else {
                 userInfo.textContent = "未ログイン（テストモード）";
                 loginBtn.style.display = "inline-block";
                 logoutBtn.style.display = "none";
+                adminBadge.style.display = "none";
+                openAdminBtn.style.display = "none";
+                adminModal.style.display = "none";
                 historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
                 resetChatToWelcome();
             }
