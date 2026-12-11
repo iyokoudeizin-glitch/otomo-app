@@ -66,6 +66,17 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
+        .chat-top-bar {
+            padding: 0.65rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-sub);
+        }
+
         #chat-box {
             flex: 1;
             padding: 1.5rem;
@@ -140,12 +151,12 @@
             background-color: var(--primary-color);
             color: white;
             border: none;
-            padding: 0.6rem 1.2rem;
+            padding: 0.55rem 1rem;
             border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
             transition: background-color 0.2s;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
         }
 
         button:hover { background-color: var(--primary-hover); }
@@ -155,7 +166,7 @@
         button.success:hover { background-color: #059669; }
         button.danger, button.ng { background-color: #ef4444; }
         button.danger:hover, button.ng:hover { background-color: #dc2626; }
-        button.active-tool { background-color: var(--primary-color) !important; color: #fff !important; }
+        button.active-tool { background-color: var(--primary-color) !important; color: #fff !important; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25); }
 
         .side-panel {
             width: 380px;
@@ -240,31 +251,36 @@
         /* モーダル画面 */
         #instrument-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 2rem;
+            background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1.5rem;
         }
 
         .modal-content {
-            background: white; width: 100%; max-width: 1000px; height: 90vh;
+            background: white; width: 100%; max-width: 1080px; height: 92vh;
             border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
         }
 
-        .modal-header { padding: 1.25rem 2rem; background: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
-        .modal-header h2 { font-size: 1.25rem; color: var(--primary-color); }
-        .modal-body { padding: 1.5rem 2rem; flex: 1; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; }
+        .modal-header { padding: 1rem 1.75rem; background: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 1.2rem; color: var(--primary-color); }
+        .modal-body { padding: 1.25rem 1.75rem; flex: 1; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; }
 
-        #score-box { background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; max-height: 380px; overflow: auto; }
-        #staffCanvas { display: block; background-color: #fff; }
+        #score-box { background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; max-height: 360px; overflow: auto; }
+        #staffCanvas { display: block; background-color: #fff; cursor: pointer; }
 
-        .toolbar { display: flex; gap: 0.75rem 1.25rem; flex-wrap: wrap; align-items: center; background: #f1f5f9; padding: 0.75rem; border-radius: 8px; width: 100%; }
-        .tgroup { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
-        .tlabel { font-size: 0.85rem; font-weight: 700; color: var(--text-sub); margin-right: 0.2rem; }
-        select { font: inherit; font-size: 0.9rem; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--border-color); background: white; }
+        .toolbar { display: flex; gap: 0.6rem 1rem; flex-wrap: wrap; align-items: center; background: #f1f5f9; padding: 0.7rem 0.85rem; border-radius: 8px; width: 100%; }
+        .tgroup { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+        .tlabel { font-size: 0.82rem; font-weight: 700; color: var(--text-sub); margin-right: 0.15rem; }
+        select { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.5rem; border-radius: 6px; border: 1px solid var(--border-color); background: white; }
 
-        .keyboard { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: 100%; }
+        .edit-bar {
+            display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            background: #eef2ff; border: 1px solid #c7d2fe; padding: 0.6rem 0.85rem; border-radius: 8px; width: 100%; font-size: 0.83rem;
+        }
+
+        .keyboard { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
         .octave { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--text-sub); }
 
-        .piano-keys-container { width: 100%; max-width: 560px; height: 160px; background: #2a2d3a; padding: 10px 10px 0; border-radius: 10px; display: flex; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .piano-keys-container { width: 100%; max-width: 580px; height: 150px; background: #2a2d3a; padding: 10px 10px 0; border-radius: 10px; display: flex; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
         .keys { position: relative; flex: 1; display: flex; }
         .key { padding: 0; border-radius: 0 0 6px 6px; user-select: none; cursor: pointer; font-weight: 700; }
         .white-key {
@@ -279,7 +295,6 @@
         }
         .black-key:hover { background: #2c3040; }
         .black-key.pressed, .black-key:active { background: var(--primary-color); }
-        .kbd { font-family: var(--font-mono); font-size: 0.65rem; opacity: 0.6; font-weight: 400; }
         .kname { font-size: 0.68rem; color: #4a5168; font-family: var(--font-mono); font-weight: 400; }
 
         /* ギターTAB譜エディタ */
@@ -336,7 +351,7 @@
         .toast.show { opacity: 1; transform: translateY(0); }
         .toast.error { background: #b91c1c; }
 
-        .modal-footer { padding: 1rem 2rem; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center; }
+        .modal-footer { padding: 1rem 1.75rem; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center; }
     </style>
 </head>
 <body>
@@ -355,6 +370,10 @@
 
     <div class="main-container">
         <div class="chat-section">
+            <div class="chat-top-bar">
+                <span id="history-status">未ログイン（テスト利用）のため履歴の保存・表示は行いません</span>
+                <button type="button" class="secondary" id="clear-history-btn" style="padding: 0.3rem 0.7rem; font-size: 0.75rem;">履歴を消去</button>
+            </div>
             <div id="chat-box">
                 <div class="message assistant">こんにちは！otomoへようこそ。音楽の質問だけでなく、楽譜の画像や演奏動画をアップロードしてAIに分析してもらうこともできますよ！</div>
             </div>
@@ -447,7 +466,7 @@
             </div>
             <div class="modal-body">
                 <!-- ピアノ用 五線譜セクション -->
-                <div id="modal-piano-section" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                <div id="modal-piano-section" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.85rem;">
                     <div class="toolbar">
                         <div class="tgroup">
                             <span class="tlabel">長さ</span>
@@ -456,12 +475,20 @@
                             <button type="button" class="secondary active-tool" data-dur="1" aria-pressed="true">4分</button>
                             <button type="button" class="secondary" data-dur="0.5" aria-pressed="false">8分</button>
                             <button type="button" class="secondary" data-dur="0.25" aria-pressed="false">16分</button>
+                            <button type="button" class="secondary" id="toggle-dot" aria-pressed="false">・付点</button>
                             <button type="button" class="secondary" id="add-rest">＋休符</button>
                         </div>
                         <div class="tgroup">
+                            <span class="tlabel">入力</span>
+                            <button type="button" class="secondary" id="toggle-chord" aria-pressed="false">🎹 和音モード</button>
+                            <button type="button" class="secondary" id="toggle-tie" aria-pressed="false">⌒ タイ</button>
+                            <button type="button" class="secondary" id="toggle-slur" aria-pressed="false">◡ スラー</button>
+                            <button type="button" class="secondary" id="add-linebreak">↵ 改行</button>
+                        </div>
+                        <div class="tgroup">
                             <span class="tlabel">黒鍵</span>
-                            <button type="button" class="secondary active-tool" data-acc="#" aria-pressed="true">♯ シャープ</button>
-                            <button type="button" class="secondary" data-acc="b" aria-pressed="false">♭ フラット</button>
+                            <button type="button" class="secondary active-tool" data-acc="#" aria-pressed="true">♯</button>
+                            <button type="button" class="secondary" data-acc="b" aria-pressed="false">♭</button>
                         </div>
                         <div class="tgroup">
                             <label class="tlabel" for="piano-ts">拍子</label>
@@ -471,10 +498,27 @@
                                 <option value="2">2/4</option>
                             </select>
                         </div>
+                        <div class="tgroup">
+                            <label class="tlabel" for="piano-tempo">再生BPM</label>
+                            <input type="number" id="piano-tempo" min="40" max="240" value="120" style="width: 68px; padding: 0.25rem 0.4rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+                    </div>
+
+                    <!-- 選択中の要素の個別編集バー -->
+                    <div class="edit-bar" id="selected-edit-bar">
+                        <span id="selected-info" style="font-weight: 700; color: #312e81;">選択中: なし（楽譜上の音符・休符をクリックして選択）</span>
+                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                            <button type="button" class="secondary" id="sel-pitch-up">↑ 半音上げ</button>
+                            <button type="button" class="secondary" id="sel-pitch-down">↓ 半音下げ</button>
+                            <button type="button" class="secondary" id="sel-toggle-dot">付点切替</button>
+                            <button type="button" class="secondary" id="sel-toggle-tie">タイ切替</button>
+                            <button type="button" class="secondary" id="sel-toggle-slur">スラー切替</button>
+                            <button type="button" class="danger" id="sel-delete">選択を削除</button>
+                        </div>
                     </div>
 
                     <div id="score-box">
-                        <canvas id="staffCanvas" width="750" height="230"></canvas>
+                        <canvas id="staffCanvas" width="820" height="320"></canvas>
                     </div>
 
                     <div class="keyboard">
@@ -486,7 +530,7 @@
                         <div class="piano-keys-container"><div class="keys" id="keys"></div></div>
                     </div>
 
-                    <div style="display: flex; gap: 0.75rem; width: 100%; justify-content: center; margin-top: 0.5rem; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 0.75rem; width: 100%; justify-content: center; margin-top: 0.25rem; flex-wrap: wrap;">
                         <button type="button" class="success" id="play-score">▶ 再生</button>
                         <button type="button" class="secondary" id="undo">↶ 1つ戻す</button>
                         <button type="button" class="secondary" id="redo">↷ やり直す</button>
@@ -589,12 +633,18 @@
         const tempoSlider = document.getElementById('tempo-slider');
         const tempoDisplay = document.getElementById('tempo-display');
         const metronomeBtn = document.getElementById('metronome-btn');
+        const pianoTempoInput = document.getElementById('piano-tempo');
 
-        tempoSlider.addEventListener('input', (e) => {
-            bpm = +e.target.value;
+        function syncBpm(newBpm) {
+            bpm = Math.max(40, Math.min(240, +newBpm || 120));
+            tempoSlider.value = bpm;
             tempoDisplay.textContent = bpm + " BPM";
+            pianoTempoInput.value = bpm;
             if (isPlaying) { stopMetronome(); startMetronome(); }
-        });
+        }
+
+        tempoSlider.addEventListener('input', (e) => syncBpm(e.target.value));
+        pianoTempoInput.addEventListener('change', (e) => syncBpm(e.target.value));
 
         metronomeBtn.addEventListener('click', () => {
             if (isPlaying) {
@@ -760,37 +810,78 @@
 
         // --- ピアノ楽譜エディタ ---
         let selectedDur = 1;
+        let isDotted = false;
+        let isChordMode = false;
+        let isTieMode = false;
+        let isSlurMode = false;
         let selectedAcc = '#';
-        let baseOctave = 4; // 60 = C4
+        let baseOctave = 4;
         let scoreItems = [];
+        let selectedIndex = -1;
         let undoStack = [];
         let redoStack = [];
+
+        function getEffectiveDur(item) {
+            return (item.dur || 1) * (item.dotted ? 1.5 : 1);
+        }
 
         function pushHistory() {
             undoStack.push(JSON.stringify(scoreItems));
             redoStack = [];
         }
 
+        function toggleBtnState(btn, active) {
+            btn.classList.toggle('active-tool', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+
         document.querySelectorAll('[data-dur]').forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedDur = parseFloat(btn.dataset.dur);
-                document.querySelectorAll('[data-dur]').forEach(b => {
-                    const active = b === btn;
-                    b.classList.toggle('active-tool', active);
-                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
-                });
+                document.querySelectorAll('[data-dur]').forEach(b => toggleBtnState(b, b === btn));
             });
+        });
+
+        const toggleDotBtn = document.getElementById('toggle-dot');
+        toggleDotBtn.addEventListener('click', () => {
+            isDotted = !isDotted;
+            toggleBtnState(toggleDotBtn, isDotted);
+        });
+
+        const toggleChordBtn = document.getElementById('toggle-chord');
+        toggleChordBtn.addEventListener('click', () => {
+            isChordMode = !isChordMode;
+            toggleBtnState(toggleChordBtn, isChordMode);
+            showToast(isChordMode ? "和音モードON: 連続で押すと同じ位置に音を追加します" : "和音モードOFF");
+        });
+
+        const toggleTieBtn = document.getElementById('toggle-tie');
+        toggleTieBtn.addEventListener('click', () => {
+            isTieMode = !isTieMode;
+            toggleBtnState(toggleTieBtn, isTieMode);
+        });
+
+        const toggleSlurBtn = document.getElementById('toggle-slur');
+        toggleSlurBtn.addEventListener('click', () => {
+            isSlurMode = !isSlurMode;
+            toggleBtnState(toggleSlurBtn, isSlurMode);
+        });
+
+        document.getElementById('add-linebreak').addEventListener('click', () => {
+            pushHistory();
+            scoreItems.push({ kind: 'linebreak' });
+            selectedIndex = scoreItems.length - 1;
+            updateSelectedBar();
+            drawStaff();
+            showToast("改行を追加しました");
         });
 
         document.querySelectorAll('[data-acc]').forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedAcc = btn.dataset.acc;
-                document.querySelectorAll('[data-acc]').forEach(b => {
-                    const active = b === btn;
-                    b.classList.toggle('active-tool', active);
-                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
-                });
+                document.querySelectorAll('[data-acc]').forEach(b => toggleBtnState(b, b === btn));
                 renderPianoKeys();
+                drawStaff();
             });
         });
 
@@ -810,6 +901,37 @@
             const oct = Math.floor(midi / 12) - 1;
             const n = acc === 'b' ? flatNames[idx] : sharpNames[idx];
             return `${n}${oct}`;
+        }
+
+        function handleNoteInput(midi) {
+            pushHistory();
+            const lastItem = scoreItems[scoreItems.length - 1];
+            const playSec = (60 / bpm) * selectedDur * (isDotted ? 1.5 : 1);
+
+            if (isChordMode && lastItem && lastItem.kind === 'note') {
+                if (!lastItem.midis.includes(midi)) {
+                    lastItem.midis.push(midi);
+                    lastItem.midis.sort((a, b) => a - b);
+                }
+                selectedIndex = scoreItems.length - 1;
+                lastItem.midis.forEach(m => playTone(m, playSec, 0, 'triangle', 0.18));
+            } else {
+                const newItem = {
+                    kind: 'note',
+                    midis: [midi],
+                    dur: selectedDur,
+                    dotted: isDotted,
+                    tie: isTieMode,
+                    slur: isSlurMode,
+                    acc: selectedAcc
+                };
+                scoreItems.push(newItem);
+                selectedIndex = scoreItems.length - 1;
+                playTone(midi, playSec);
+            }
+
+            updateSelectedBar();
+            drawStaff();
         }
 
         function renderPianoKeys() {
@@ -834,12 +956,7 @@
                 btn.type = 'button';
                 btn.className = 'key white-key';
                 btn.innerHTML = `<span class="kname">${midiToNoteName(midi, selectedAcc)}</span>`;
-                btn.addEventListener('click', () => {
-                    pushHistory();
-                    scoreItems.push({ kind: 'note', midi, dur: selectedDur, acc: selectedAcc });
-                    playTone(midi, (60 / bpm) * selectedDur);
-                    drawStaff();
-                });
+                btn.addEventListener('click', () => handleNoteInput(midi));
                 keysEl.appendChild(btn);
             });
 
@@ -854,10 +971,7 @@
                 btn.textContent = midiToNoteName(midi, selectedAcc).replace(/\d+$/, '');
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    pushHistory();
-                    scoreItems.push({ kind: 'note', midi, dur: selectedDur, acc: selectedAcc });
-                    playTone(midi, (60 / bpm) * selectedDur);
-                    drawStaff();
+                    handleNoteInput(midi);
                 });
                 keysEl.appendChild(btn);
             });
@@ -865,14 +979,125 @@
 
         document.getElementById('add-rest').addEventListener('click', () => {
             pushHistory();
-            scoreItems.push({ kind: 'rest', midi: null, dur: selectedDur });
+            scoreItems.push({ kind: 'rest', dur: selectedDur, dotted: isDotted });
+            selectedIndex = scoreItems.length - 1;
+            updateSelectedBar();
             drawStaff();
+        });
+
+        function updateSelectedBar() {
+            const infoEl = document.getElementById('selected-info');
+            const item = scoreItems[selectedIndex];
+            if (!item) {
+                infoEl.textContent = "選択中: なし（楽譜上の音符・休符をクリックして選択）";
+                return;
+            }
+            if (item.kind === 'linebreak') {
+                infoEl.textContent = `選択中: #${selectedIndex + 1} [改行]`;
+                return;
+            }
+            if (item.kind === 'rest') {
+                infoEl.textContent = `選択中: #${selectedIndex + 1} [休符 ${item.dur}拍${item.dotted ? '・付点' : ''}]`;
+                return;
+            }
+            const names = (item.midis || []).map(m => midiToNoteName(m, item.acc || '#')).join('+');
+            const flags = [
+                item.dotted ? '付点' : '',
+                item.tie ? 'タイ' : '',
+                item.slur ? 'スラー' : ''
+            ].filter(Boolean).join('/');
+            infoEl.textContent = `選択中: #${selectedIndex + 1} [${names}] (${item.dur}拍${flags ? ' / ' + flags : ''})`;
+        }
+
+        // キャンバスクリックで要素を選択
+        document.getElementById('staffCanvas').addEventListener('click', (e) => {
+            const canvas = e.currentTarget;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const cx = (e.clientX - rect.left) * scaleX;
+            const cy = (e.clientY - rect.top) * scaleY;
+
+            const foundIdx = scoreItems.findIndex(item => {
+                const hb = item.hitBox;
+                return hb && cx >= hb.x && cx <= hb.x + hb.w && cy >= hb.y && cy <= hb.y + hb.h;
+            });
+
+            if (foundIdx !== -1) {
+                selectedIndex = foundIdx;
+                const chosen = scoreItems[selectedIndex];
+                if (chosen.kind === 'note' && chosen.midis?.length) {
+                    playTone(chosen.midis[0], 0.35);
+                }
+                updateSelectedBar();
+                drawStaff();
+            }
+        });
+
+        // 選択要素の個別編集操作
+        document.getElementById('sel-pitch-up').addEventListener('click', () => {
+            const item = scoreItems[selectedIndex];
+            if (!item || item.kind !== 'note') return;
+            pushHistory();
+            item.midis = item.midis.map(m => Math.min(108, m + 1));
+            playTone(item.midis[0], 0.35);
+            updateSelectedBar();
+            drawStaff();
+        });
+
+        document.getElementById('sel-pitch-down').addEventListener('click', () => {
+            const item = scoreItems[selectedIndex];
+            if (!item || item.kind !== 'note') return;
+            pushHistory();
+            item.midis = item.midis.map(m => Math.max(36, m - 1));
+            playTone(item.midis[0], 0.35);
+            updateSelectedBar();
+            drawStaff();
+        });
+
+        document.getElementById('sel-toggle-dot').addEventListener('click', () => {
+            const item = scoreItems[selectedIndex];
+            if (!item || item.kind === 'linebreak') return;
+            pushHistory();
+            item.dotted = !item.dotted;
+            updateSelectedBar();
+            drawStaff();
+        });
+
+        document.getElementById('sel-toggle-tie').addEventListener('click', () => {
+            const item = scoreItems[selectedIndex];
+            if (!item || item.kind !== 'note') return;
+            pushHistory();
+            item.tie = !item.tie;
+            updateSelectedBar();
+            drawStaff();
+        });
+
+        document.getElementById('sel-toggle-slur').addEventListener('click', () => {
+            const item = scoreItems[selectedIndex];
+            if (!item || item.kind !== 'note') return;
+            pushHistory();
+            item.slur = !item.slur;
+            updateSelectedBar();
+            drawStaff();
+        });
+
+        document.getElementById('sel-delete').addEventListener('click', () => {
+            if (selectedIndex < 0 || selectedIndex >= scoreItems.length) return;
+            pushHistory();
+            scoreItems.splice(selectedIndex, 1);
+            selectedIndex = Math.min(selectedIndex, scoreItems.length - 1);
+            updateSelectedBar();
+            drawStaff();
+            showToast("選択した要素を削除しました");
         });
 
         document.getElementById('undo').addEventListener('click', () => {
             if (!undoStack.length) return;
             redoStack.push(JSON.stringify(scoreItems));
             scoreItems = JSON.parse(undoStack.pop());
+            selectedIndex = Math.min(selectedIndex, scoreItems.length - 1);
+            updateSelectedBar();
             drawStaff();
         });
 
@@ -880,6 +1105,8 @@
             if (!redoStack.length) return;
             undoStack.push(JSON.stringify(scoreItems));
             scoreItems = JSON.parse(redoStack.pop());
+            selectedIndex = Math.min(selectedIndex, scoreItems.length - 1);
+            updateSelectedBar();
             drawStaff();
         });
 
@@ -887,92 +1114,174 @@
             if (!scoreItems.length) return;
             pushHistory();
             scoreItems = [];
+            selectedIndex = -1;
+            updateSelectedBar();
             document.getElementById('score-img-out').hidden = true;
             drawStaff();
         });
+
+        function drawStaffLines(ctx, topY, lineGap, width, beatsPerBar, showClef) {
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < 5; i++) {
+                const y = topY + i * lineGap;
+                ctx.beginPath();
+                ctx.moveTo(20, y);
+                ctx.lineTo(width - 20, y);
+                ctx.stroke();
+            }
+            if (showClef) {
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 28px "Noto Music", "Noto Sans JP", sans-serif';
+                ctx.fillText('𝄞', 28, topY + lineGap * 3.4);
+                ctx.font = 'bold 13px "Fira Code", monospace';
+                ctx.fillText(`${beatsPerBar}/4`, 56, topY + lineGap * 2.5);
+            }
+        }
 
         function drawStaff() {
             const canvas = document.getElementById('staffCanvas');
             const ctx = canvas.getContext('2d');
             const beatsPerBar = parseInt(document.getElementById('piano-ts').value, 10) || 4;
-            const neededWidth = Math.max(750, 120 + scoreItems.length * 64 + 60);
-            canvas.width = neededWidth;
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const topY = 65;
-            const lineGap = 14;
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1.2;
-
-            for (let i = 0; i < 5; i++) {
-                const y = topY + i * lineGap;
-                ctx.beginPath();
-                ctx.moveTo(20, y);
-                ctx.lineTo(canvas.width - 20, y);
-                ctx.stroke();
-            }
-
-            ctx.fillStyle = '#1e293b';
-            ctx.font = 'bold 28px "Noto Music", "Noto Sans JP", sans-serif';
-            ctx.fillText('𝄞', 28, topY + lineGap * 3.4);
-            ctx.font = 'bold 14px "Fira Code", monospace';
-            ctx.fillText(`${beatsPerBar}/4`, 58, topY + lineGap * 1.8);
-            ctx.fillText('4', 62, topY + lineGap * 3.6);
-
-            let x = 100;
-            let barAcc = 0;
-            const e4Midi = 64; // 第1線 E4
-
+            let lineCount = 1;
             scoreItems.forEach(item => {
-                if (barAcc + item.dur > beatsPerBar + 1e-6) {
+                if (item.kind === 'linebreak') lineCount++;
+            });
+
+            const lineHeight = 145;
+            const canvasWidth = 780;
+            const canvasHeight = Math.max(240, 45 + lineCount * lineHeight);
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            const lineGap = 13;
+            let currentLine = 0;
+            let topY = 55;
+            let x = 95;
+            let barAcc = 0;
+            const e4Midi = 64;
+
+            drawStaffLines(ctx, topY, lineGap, canvasWidth, beatsPerBar, true);
+
+            const noteCenters = [];
+
+            scoreItems.forEach((item, idx) => {
+                if (item.kind === 'linebreak') {
+                    item.hitBox = { x: x - 6, y: topY - 12, w: 32, h: lineGap * 4 + 24 };
+                    ctx.fillStyle = idx === selectedIndex ? '#4f46e5' : '#94a3b8';
+                    ctx.font = 'bold 12px "Fira Code", monospace';
+                    ctx.fillText('↵', x, topY + lineGap * 2.3);
+
+                    currentLine++;
+                    topY = 55 + currentLine * lineHeight;
+                    x = 95;
+                    barAcc = 0;
+                    drawStaffLines(ctx, topY, lineGap, canvasWidth, beatsPerBar, true);
+                    return;
+                }
+
+                const effDur = getEffectiveDur(item);
+                if (barAcc + effDur > beatsPerBar + 1e-6) {
                     ctx.strokeStyle = '#64748b';
                     ctx.beginPath();
-                    ctx.moveTo(x - 12, topY);
-                    ctx.lineTo(x - 12, topY + lineGap * 4);
+                    ctx.moveTo(x - 10, topY);
+                    ctx.lineTo(x - 10, topY + lineGap * 4);
                     ctx.stroke();
                     barAcc = 0;
-                    x += 20;
+                    x += 18;
+                }
+
+                const isSelected = idx === selectedIndex;
+                item.hitBox = { x: x - 4, y: topY - 22, w: 46, h: lineGap * 4 + 54 };
+
+                if (isSelected) {
+                    ctx.fillStyle = 'rgba(79, 70, 229, 0.12)';
+                    ctx.fillRect(item.hitBox.x, item.hitBox.y, item.hitBox.w, item.hitBox.h);
                 }
 
                 if (item.kind === 'rest') {
-                    ctx.fillStyle = '#64748b';
-                    ctx.font = 'bold 13px "Noto Sans JP", sans-serif';
-                    ctx.fillText(`休(${item.dur})`, x, topY + lineGap * 2.3);
+                    ctx.fillStyle = isSelected ? '#4f46e5' : '#475569';
+                    ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+                    ctx.fillText(`休${item.dotted ? '・' : ''}(${item.dur})`, x, topY + lineGap * 2.3);
+                    noteCenters.push({ idx, x: x + 12, y: topY + lineGap * 2, item });
                 } else {
-                    const stepDiff = Math.round((item.midi - e4Midi) * 0.5);
-                    const noteY = topY + lineGap * 4 - stepDiff * (lineGap / 2);
+                    const midis = item.midis || [];
+                    const ys = [];
+                    midis.forEach(m => {
+                        const stepDiff = Math.round((m - e4Midi) * 0.5);
+                        const ny = topY + lineGap * 4 - stepDiff * (lineGap / 2);
+                        ys.push(ny);
 
-                    ctx.fillStyle = '#0f172a';
-                    ctx.beginPath();
-                    ctx.ellipse(x + 12, noteY, 7, 5, -0.25, 0, Math.PI * 2);
-                    if (item.dur >= 2) {
-                        ctx.strokeStyle = '#0f172a';
-                        ctx.lineWidth = 2;
-                        ctx.stroke();
-                    } else {
-                        ctx.fill();
-                    }
+                        ctx.fillStyle = isSelected ? '#4f46e5' : '#0f172a';
+                        ctx.strokeStyle = isSelected ? '#4f46e5' : '#0f172a';
+                        ctx.beginPath();
+                        ctx.ellipse(x + 12, ny, 6.5, 4.8, -0.25, 0, Math.PI * 2);
+                        if (item.dur >= 2) {
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+                        } else {
+                            ctx.fill();
+                        }
 
-                    if (item.dur < 4) {
-                        ctx.strokeStyle = '#0f172a';
+                        if (item.dotted) {
+                            ctx.beginPath();
+                            ctx.arc(x + 23, ny, 2.3, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+
+                    const topNoteY = Math.min(...ys);
+                    const botNoteY = Math.max(...ys);
+
+                    if (item.dur < 4 && ys.length) {
+                        ctx.strokeStyle = isSelected ? '#4f46e5' : '#0f172a';
                         ctx.lineWidth = 1.5;
                         ctx.beginPath();
-                        ctx.moveTo(x + 18, noteY);
-                        ctx.lineTo(x + 18, noteY - 34);
+                        ctx.moveTo(x + 18, botNoteY);
+                        ctx.lineTo(x + 18, topNoteY - 30);
                         ctx.stroke();
                     }
 
+                    const label = midis.map(m => midiToNoteName(m, item.acc || '#')).join(',');
                     ctx.fillStyle = '#475569';
-                    ctx.font = '11px "Fira Code", monospace';
-                    ctx.fillText(midiToNoteName(item.midi, item.acc || '#'), x, topY + lineGap * 5.6);
+                    ctx.font = '10px "Fira Code", monospace';
+                    ctx.fillText(label, x - 2, topY + lineGap * 5.7);
+
+                    noteCenters.push({ idx, x: x + 12, y: topNoteY, botY: botNoteY, item });
                 }
 
-                barAcc += item.dur;
-                x += 56;
+                barAcc += effDur;
+                x += 54;
             });
+
+            for (let i = 0; i < noteCenters.length - 1; i++) {
+                const curr = noteCenters[i];
+                const next = noteCenters[i + 1];
+                if (curr.item.kind !== 'note' || next.item.kind !== 'note') continue;
+
+                if (curr.item.tie) {
+                    ctx.strokeStyle = '#0284c7';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(curr.x + 6, curr.y + 6);
+                    ctx.quadraticCurveTo((curr.x + next.x) / 2, curr.y + 18, next.x - 4, next.y + 6);
+                    ctx.stroke();
+                }
+
+                if (curr.item.slur) {
+                    ctx.strokeStyle = '#9333ea';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(curr.x + 4, curr.y - 8);
+                    ctx.quadraticCurveTo((curr.x + next.x) / 2, curr.y - 22, next.x - 2, next.y - 8);
+                    ctx.stroke();
+                }
+            }
         }
 
         document.getElementById('play-score').addEventListener('click', () => {
@@ -980,16 +1289,32 @@
                 showToast("音符を入力してください", "error");
                 return;
             }
+            const playBpm = Math.max(40, Math.min(240, parseInt(pianoTempoInput.value, 10) || bpm));
+            syncBpm(playBpm);
+
             let offset = 0;
-            const secPerBeat = 60 / bpm;
-            scoreItems.forEach(item => {
-                const durSec = item.dur * secPerBeat;
-                if (item.kind === 'note' && item.midi != null) {
-                    playTone(item.midi, durSec * 0.9, offset);
+            const secPerBeat = 60 / playBpm;
+
+            for (let i = 0; i < scoreItems.length; i++) {
+                const item = scoreItems[i];
+                if (item.kind === 'linebreak') continue;
+
+                const baseSec = getEffectiveDur(item) * secPerBeat;
+                if (item.kind === 'note' && item.midis?.length) {
+                    let totalSec = baseSec;
+                    let j = i;
+                    while (j < scoreItems.length - 1 && scoreItems[j].tie && scoreItems[j + 1]?.kind === 'note') {
+                        j++;
+                        totalSec += getEffectiveDur(scoreItems[j]) * secPerBeat;
+                    }
+                    const releaseRatio = item.tie ? 0.99 : 0.88;
+                    item.midis.forEach(m => {
+                        playTone(m, totalSec * releaseRatio, offset, 'triangle', 0.2);
+                    });
                 }
-                offset += durSec;
-            });
-            showToast("再生中...");
+                offset += baseSec;
+            }
+            showToast(`再生中（${playBpm} BPM）...`);
         });
 
         document.getElementById('score-img').addEventListener('click', async () => {
@@ -1016,7 +1341,7 @@
             'A':   ['x', 0, 2, 2, 2, 0],
             'E':   [0, 2, 2, 1, 0, 0]
         };
-        const STRING_OPEN_MIDI = [40, 45, 50, 55, 59, 64]; // 6弦E2〜1弦E4
+        const STRING_OPEN_MIDI = [40, 45, 50, 55, 59, 64];
         const STRING_LABELS = ['1弦 (e)', '2弦 (B)', '3弦 (G)', '4弦 (D)', '5弦 (A)', '6弦 (E)'];
 
         function parseChordList() {
@@ -1043,7 +1368,6 @@
             const unknowns = chords.filter(c => !GUITAR_VOICINGS[c]);
             warnEl.textContent = unknowns.length ? `未登録コードは「-」表示になります: ${unknowns.join(', ')}` : '';
 
-            // コード名行
             const chordHeaderRow = document.createElement('div');
             chordHeaderRow.className = 'tab-row chord-row';
             const spacerLabel = document.createElement('div');
@@ -1065,7 +1389,6 @@
             });
             tabGrid.appendChild(chordHeaderRow);
 
-            // 1弦〜6弦（表示は上から1弦→6弦）
             for (let s = 0; s < 6; s++) {
                 const row = document.createElement('div');
                 row.className = 'tab-row';
@@ -1082,7 +1405,6 @@
                 line.className = 'string-line';
                 lineWrap.appendChild(line);
 
-                // GUITAR_VOICINGS は [6弦, 5弦, 4弦, 3弦, 2弦, 1弦] 順なので反転インデックスを使う
                 const voicingIdx = 5 - s;
                 chords.forEach(c => {
                     const voicing = GUITAR_VOICINGS[c];
@@ -1119,7 +1441,6 @@
             chords.forEach((c, idx) => {
                 const voicing = GUITAR_VOICINGS[c];
                 if (!voicing) return;
-                // 6弦(index 0) -> 1弦(index 5) へアルペジオ気味に鳴らす
                 voicing.forEach((fret, strIdx) => {
                     if (typeof fret === 'number') {
                         const midi = STRING_OPEN_MIDI[strIdx] + fret;
@@ -1161,54 +1482,9 @@
             const file = e.target.files[0];
             document.getElementById('file-name').textContent = file ? file.name : "選択されていません";
         });
-
-        // --- チャット送信処理 ---
-        document.getElementById('chat-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('user-input');
-            const text = input.value.trim();
-            const fileInput = document.getElementById('media-file');
-            const file = fileInput.files[0];
-            if (!text && !file) return;
-
-            const chatBox = document.getElementById('chat-box');
-            const userMsg = document.createElement('div');
-            userMsg.className = 'message user';
-            userMsg.textContent = text + (file ? ` [${file.name}]` : '');
-            chatBox.appendChild(userMsg);
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            input.value = "";
-            fileInput.value = "";
-            document.getElementById('file-name').textContent = "選択されていません";
-
-            try {
-                const formData = new FormData();
-                formData.append("message", text);
-                if (file) formData.append("media", file);
-
-                const res = await fetch("/api/chat", { method: "POST", body: formData });
-                const data = await res.json();
-                const aiMsg = document.createElement('div');
-                aiMsg.className = 'message assistant';
-                if (!res.ok) {
-                    aiMsg.textContent = data.error || "サーバーエラーが発生しました。";
-                } else {
-                    aiMsg.innerHTML = data.reply || "応答を取得しました。";
-                }
-                chatBox.appendChild(aiMsg);
-                chatBox.scrollTop = chatBox.scrollHeight;
-            } catch (err) {
-                const aiMsg = document.createElement('div');
-                aiMsg.className = 'message assistant';
-                aiMsg.textContent = "通信エラーが発生しました。サーバー側（/api/chat）の起動状況や実装を確認してください。";
-                chatBox.appendChild(aiMsg);
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }
-        });
     </script>
 
-    <!-- Firebase Google認証スクリプト -->
+    <!-- Firebase Google認証 & Firestoreチャット履歴保存 -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
         import {
@@ -1218,6 +1494,16 @@
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            query,
+            orderBy,
+            writeBatch,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA5TNR7IeU8ehTrXg7mPTGX2kwmSxbWoz0",
@@ -1231,11 +1517,96 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
 
         const loginBtn = document.getElementById("login-btn");
         const logoutBtn = document.getElementById("logout-btn");
         const userInfo = document.getElementById("user-info");
+        const historyStatus = document.getElementById("history-status");
+        const clearHistoryBtn = document.getElementById("clear-history-btn");
+        const chatBox = document.getElementById("chat-box");
+
+        const DEFAULT_WELCOME_HTML = `こんにちは！otomoへようこそ。音楽の質問だけでなく、楽譜の画像や演奏動画をアップロードしてAIに分析してもらうこともできますよ！`;
+
+        function getVerifiedGoogleUser(user) {
+            if (!user || user.isAnonymous) return null;
+            const hasGoogle = Array.isArray(user.providerData) &&
+                user.providerData.some(p => p.providerId === "google.com");
+            return hasGoogle ? user : null;
+        }
+
+        let verifiedUser = null;
+
+        function resetChatToWelcome() {
+            chatBox.innerHTML = `<div class="message assistant">${DEFAULT_WELCOME_HTML}</div>`;
+        }
+
+        function appendBubble(role, content, isHtml = false) {
+            const div = document.createElement("div");
+            div.className = `message ${role}`;
+            if (isHtml) {
+                div.innerHTML = content;
+            } else {
+                div.textContent = content;
+            }
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function saveChatMessage(role, content, isHtml = false) {
+            if (!verifiedUser || !verifiedUser.uid) return;
+            try {
+                await addDoc(collection(db, "users", verifiedUser.uid, "chats"), {
+                    role,
+                    content,
+                    isHtml,
+                    createdAt: serverTimestamp()
+                });
+            } catch (err) {
+                console.error("チャット保存エラー:", err);
+            }
+        }
+
+        async function loadUserChatHistory() {
+            resetChatToWelcome();
+            if (!verifiedUser || !verifiedUser.uid) {
+                historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
+                return;
+            }
+            try {
+                const q = query(collection(db, "users", verifiedUser.uid, "chats"), orderBy("createdAt", "asc"));
+                const snap = await getDocs(q);
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    appendBubble(d.role === "user" ? "user" : "assistant", d.content || "", Boolean(d.isHtml));
+                });
+                historyStatus.textContent = `${verifiedUser.displayName || "ログイン中"} さんの保存済み履歴（${snap.size}件）`;
+            } catch (err) {
+                console.error("チャット履歴の読み込みエラー:", err);
+                historyStatus.textContent = "履歴の読み込みに失敗しました";
+            }
+        }
+
+        clearHistoryBtn.addEventListener("click", async () => {
+            resetChatToWelcome();
+            if (!verifiedUser || !verifiedUser.uid) {
+                showToast("表示をリセットしました");
+                return;
+            }
+            try {
+                const q = query(collection(db, "users", verifiedUser.uid, "chats"));
+                const snap = await getDocs(q);
+                const batch = writeBatch(db);
+                snap.forEach(docSnap => batch.delete(docSnap.ref));
+                await batch.commit();
+                historyStatus.textContent = `${verifiedUser.displayName || "ログイン中"} さんの保存済み履歴（0件）`;
+                showToast("チャット履歴を削除しました");
+            } catch (err) {
+                console.error("履歴削除エラー:", err);
+                showToast("履歴の削除に失敗しました", "error");
+            }
+        });
 
         loginBtn.addEventListener("click", async () => {
             try {
@@ -1248,19 +1619,68 @@
         });
 
         logoutBtn.addEventListener("click", async () => {
+            verifiedUser = null;
+            resetChatToWelcome();
             await signOut(auth);
             showToast("ログアウトしました");
         });
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                userInfo.textContent = `${user.displayName} さん`;
+        onAuthStateChanged(auth, async (user) => {
+            verifiedUser = getVerifiedGoogleUser(user);
+            if (verifiedUser) {
+                userInfo.textContent = `${verifiedUser.displayName} さん`;
                 loginBtn.style.display = "none";
                 logoutBtn.style.display = "inline-block";
+                await loadUserChatHistory();
             } else {
-                userInfo.textContent = "未ログイン";
+                userInfo.textContent = "未ログイン（テストモード）";
                 loginBtn.style.display = "inline-block";
                 logoutBtn.style.display = "none";
+                historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
+                resetChatToWelcome();
+            }
+        });
+
+        document.getElementById("chat-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const input = document.getElementById("user-input");
+            const text = input.value.trim();
+            const fileInput = document.getElementById("media-file");
+            const file = fileInput.files[0];
+            if (!text && !file) return;
+
+            const userDisplay = text + (file ? ` [${file.name}]` : "");
+            appendBubble("user", userDisplay, false);
+
+            if (verifiedUser) {
+                await saveChatMessage("user", userDisplay, false);
+            }
+
+            input.value = "";
+            fileInput.value = "";
+            document.getElementById("file-name").textContent = "選択されていません";
+
+            try {
+                const formData = new FormData();
+                formData.append("message", text);
+                formData.append("sessionId", verifiedUser ? verifiedUser.uid : "guest-temp");
+                if (file) formData.append("media", file);
+
+                const res = await fetch("/api/chat", { method: "POST", body: formData });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    const errMsg = data.error || "サーバーエラーが発生しました。";
+                    appendBubble("assistant", errMsg, false);
+                } else {
+                    const replyHtml = data.reply || "応答を取得しました。";
+                    appendBubble("assistant", replyHtml, true);
+                    if (verifiedUser) {
+                        await saveChatMessage("assistant", replyHtml, true);
+                    }
+                }
+            } catch (err) {
+                appendBubble("assistant", "通信エラーが発生しました。サーバー側（/api/chat）の起動状況や実装を確認してください。", false);
             }
         });
     </script>
