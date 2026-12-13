@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>otomo - AI音楽学習 &amp; 楽譜プラットフォーム</title>
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap)" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary-color: #4f46e5;
@@ -732,7 +732,7 @@
 
     <div id="toast" class="toast">完了しました！</div>
 
-    <script src="[https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js](https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js)"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <script>
         // --- 共通 AudioContext ---
@@ -1111,8 +1111,12 @@
         const tunerCentsEl = document.getElementById('tuner-cents');
         const tunerPointerEl = document.getElementById('tuner-pointer');
 
-        tunerBtn.addEventListener('click', async () => {
-            if (tunerIsListening) stopTuner(); else await startTuner();
+        tunerBtn.addEventListener('click', () => {
+            if (tunerIsListening) {
+                stopTuner();
+            } else {
+                startTuner();
+            }
         });
 
         async function startTuner() {
@@ -1125,347 +1129,318 @@
                 source.connect(tunerAnalyser);
                 tunerIsListening = true;
                 tunerBtn.textContent = "マイクを停止";
-                tunerBtn.classList.add('danger');
-                updateTuner();
+                tunerBtn.classList.add('ng');
+                updateTunerPitch();
             } catch (err) {
-                alert("マイクへのアクセスが拒否されたか、利用できません。");
+                showToast("マイクへのアクセスを許可してください", "error");
             }
         }
 
         function stopTuner() {
             tunerIsListening = false;
             if (tunerAnimationId) cancelAnimationFrame(tunerAnimationId);
-            if (tunerStream) { tunerStream.getTracks().forEach(t => t.stop()); tunerStream = null; }
+            if (tunerStream) {
+                tunerStream.getTracks().forEach(t => t.stop());
+                tunerStream = null;
+            }
             tunerBtn.textContent = "マイクを起動";
-            tunerBtn.classList.remove('danger');
+            tunerBtn.classList.remove('ng');
             tunerNoteEl.textContent = "--";
             tunerFreqEl.textContent = "-- Hz";
             tunerCentsEl.textContent = "-- cent";
             tunerPointerEl.style.left = "50%";
         }
 
-        function updateTuner() {
+        function updateTunerPitch() {
             if (!tunerIsListening || !tunerAnalyser) return;
             const buf = new Float32Array(tunerAnalyser.fftSize);
             tunerAnalyser.getFloatTimeDomainData(buf);
             const freq = autoCorrelate(buf, getAudioContext().sampleRate);
-            if (freq > 50 && freq < 1500) {
-                const noteNum = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
-                const midi = Math.round(noteNum);
-                const cents = Math.floor((noteNum - midi) * 100);
-                tunerNoteEl.textContent = noteStrings[((midi % 12) + 12) % 12];
-                tunerFreqEl.textContent = freq.toFixed(1) + " Hz";
-                tunerCentsEl.textContent = (cents >= 0 ? "+" : "") + cents + " cent";
+            if (freq > 40 && freq < 2000) {
+                const exactMidi = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
+                const nearestMidi = Math.round(exactMidi);
+                const cents = Math.round((exactMidi - nearestMidi) * 100);
+                tunerNoteEl.textContent = midiToFullNoteName(nearestMidi);
+                tunerFreqEl.textContent = `${freq.toFixed(1)} Hz`;
+                tunerCentsEl.textContent = `${cents >= 0 ? '+' : ''}${cents} cent`;
                 const clamped = Math.max(-50, Math.min(50, cents));
-                tunerPointerEl.style.left = (50 + clamped) + "%";
+                tunerPointerEl.style.left = `${50 + clamped}%`;
             }
-            tunerAnimationId = requestAnimationFrame(updateTuner);
+            tunerAnimationId = requestAnimationFrame(updateTunerPitch);
         }
 
         // --- モーダル開閉 ---
-        const modal = document.getElementById('instrument-modal');
+        const instrumentModal = document.getElementById('instrument-modal');
         const modalTitle = document.getElementById('modal-title');
-        const pianoSec = document.getElementById('modal-piano-section');
-        const guitarSec = document.getElementById('modal-guitar-section');
+        const pianoSection = document.getElementById('modal-piano-section');
+        const guitarSection = document.getElementById('modal-guitar-section');
 
         document.getElementById('btn-open-piano').addEventListener('click', () => {
             modalTitle.textContent = "🎹 ピアノ 楽譜エディタ";
-            pianoSec.style.display = "flex";
-            guitarSec.style.display = "none";
-            modal.style.display = "flex";
-            renderPianoKeys();
+            pianoSection.style.display = "flex";
+            guitarSection.style.display = "none";
+            instrumentModal.style.display = "flex";
             drawStaff();
         });
+
         document.getElementById('btn-open-guitar').addEventListener('click', () => {
             modalTitle.textContent = "🎸 ギター TAB譜エディタ";
-            pianoSec.style.display = "none";
-            guitarSec.style.display = "flex";
-            modal.style.display = "flex";
+            pianoSection.style.display = "none";
+            guitarSection.style.display = "flex";
+            instrumentModal.style.display = "flex";
             renderGuitarTab();
         });
-        document.getElementById('btn-close-modal').addEventListener('click', () => modal.style.display = "none");
-        document.getElementById('btn-close-modal-footer').addEventListener('click', () => modal.style.display = "none");
 
-        // --- ピアノ楽譜エディタ ---
-        let selectedDur = 1;
+        function closeInstrumentModal() {
+            instrumentModal.style.display = "none";
+        }
+        document.getElementById('btn-close-modal').addEventListener('click', closeInstrumentModal);
+        document.getElementById('btn-close-modal-footer').addEventListener('click', closeInstrumentModal);
+
+        // --- ピアノ鍵盤＆五線譜エディタ ---
+        let baseOctave = 4;
+        let currentDur = 1;
         let isDotted = false;
         let isChordMode = false;
-        let isTieMode = false;
-        let isSlurMode = false;
-        let selectedAcc = '#';
-        let baseOctave = 4;
+        let isTieActive = false;
+        let isSlurActive = false;
+        let currentAcc = '#';
         let scoreItems = [];
-        let selectedIndex = -1;
         let undoStack = [];
         let redoStack = [];
+        let selectedIndex = -1;
 
-        function getEffectiveDur(item) {
-            return (item.dur || 1) * (item.dotted ? 1.5 : 1);
-        }
-
-        function pushHistory() {
+        function pushUndo() {
             undoStack.push(JSON.stringify(scoreItems));
+            if (undoStack.length > 50) undoStack.shift();
             redoStack = [];
         }
 
-        function toggleBtnState(btn, active) {
-            btn.classList.toggle('active-tool', active);
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        function getEffectiveDur(item) {
+            const d = Number(item.dur) || 1;
+            return item.dotted ? d * 1.5 : d;
         }
-
-        document.querySelectorAll('[data-dur]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedDur = parseFloat(btn.dataset.dur);
-                document.querySelectorAll('[data-dur]').forEach(b => toggleBtnState(b, b === btn));
-            });
-        });
-
-        const toggleDotBtn = document.getElementById('toggle-dot');
-        toggleDotBtn.addEventListener('click', () => {
-            isDotted = !isDotted;
-            toggleBtnState(toggleDotBtn, isDotted);
-        });
-
-        const toggleChordBtn = document.getElementById('toggle-chord');
-        toggleChordBtn.addEventListener('click', () => {
-            isChordMode = !isChordMode;
-            toggleBtnState(toggleChordBtn, isChordMode);
-            showToast(isChordMode ? "和音モードON: 連続で押すと同じ位置に音を追加します" : "和音モードOFF");
-        });
-
-        const toggleTieBtn = document.getElementById('toggle-tie');
-        toggleTieBtn.addEventListener('click', () => {
-            isTieMode = !isTieMode;
-            toggleBtnState(toggleTieBtn, isTieMode);
-        });
-
-        const toggleSlurBtn = document.getElementById('toggle-slur');
-        toggleSlurBtn.addEventListener('click', () => {
-            isSlurMode = !isSlurMode;
-            toggleBtnState(toggleSlurBtn, isSlurMode);
-        });
-
-        document.getElementById('add-linebreak').addEventListener('click', () => {
-            pushHistory();
-            scoreItems.push({ kind: 'linebreak' });
-            selectedIndex = scoreItems.length - 1;
-            updateSelectedBar();
-            drawStaff();
-            showToast("改行を追加しました");
-        });
-
-        document.querySelectorAll('[data-acc]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedAcc = btn.dataset.acc;
-                document.querySelectorAll('[data-acc]').forEach(b => toggleBtnState(b, b === btn));
-                renderPianoKeys();
-                drawStaff();
-            });
-        });
-
-        document.getElementById('piano-ts').addEventListener('change', drawStaff);
-
-        document.getElementById('oct-down').addEventListener('click', () => {
-            if (baseOctave > 2) { baseOctave--; renderPianoKeys(); }
-        });
-        document.getElementById('oct-up').addEventListener('click', () => {
-            if (baseOctave < 6) { baseOctave++; renderPianoKeys(); }
-        });
 
         function midiToNoteName(midi, acc = '#') {
-            const sharpNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-            const flatNames  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
             const idx = ((midi % 12) + 12) % 12;
             const oct = Math.floor(midi / 12) - 1;
-            const n = acc === 'b' ? flatNames[idx] : sharpNames[idx];
-            return `${n}${oct}`;
+            const flatNames = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+            const name = acc === 'b' ? flatNames[idx] : noteStrings[idx];
+            return `${name}${oct}`;
         }
 
-        function handleNoteInput(midi) {
-            pushHistory();
-            const lastItem = scoreItems[scoreItems.length - 1];
-            const playSec = (60 / bpm) * selectedDur * (isDotted ? 1.5 : 1);
+        function buildKeyboard() {
+            const keysContainer = document.getElementById('keys');
+            keysContainer.innerHTML = '';
+            document.getElementById('oct-label').textContent = `C${baseOctave}〜C${baseOctave + 1}`;
 
-            if (isChordMode && lastItem && lastItem.kind === 'note') {
+            const whiteOffsets = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
+            const whiteLabels = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+            const totalWhite = whiteOffsets.length;
+
+            whiteOffsets.forEach((offset, i) => {
+                const midi = (baseOctave + 1) * 12 + offset;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'key white-key';
+                const octNum = Math.floor(midi / 12) - 1;
+                btn.innerHTML = `<span>${whiteLabels[i]}</span><span class="kname">${whiteLabels[i]}${octNum}</span>`;
+                btn.addEventListener('click', () => handlePianoKeyPress(midi, btn));
+                keysContainer.appendChild(btn);
+            });
+
+            const blackSpecs = [
+                { offset: 1, whiteIndex: 0, sharp: 'C#', flat: 'Db' },
+                { offset: 3, whiteIndex: 1, sharp: 'D#', flat: 'Eb' },
+                { offset: 6, whiteIndex: 3, sharp: 'F#', flat: 'Gb' },
+                { offset: 8, whiteIndex: 4, sharp: 'G#', flat: 'Ab' },
+                { offset: 10, whiteIndex: 5, sharp: 'A#', flat: 'Bb' },
+                { offset: 13, whiteIndex: 7, sharp: 'C#', flat: 'Db' },
+                { offset: 15, whiteIndex: 8, sharp: 'D#', flat: 'Eb' },
+                { offset: 18, whiteIndex: 10, sharp: 'F#', flat: 'Gb' },
+                { offset: 20, whiteIndex: 11, sharp: 'G#', flat: 'Ab' },
+                { offset: 22, whiteIndex: 12, sharp: 'A#', flat: 'Bb' }
+            ];
+
+            blackSpecs.forEach(spec => {
+                const midi = (baseOctave + 1) * 12 + spec.offset;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'key black-key';
+                const leftPercent = ((spec.whiteIndex + 1) / totalWhite) * 100;
+                btn.style.left = `${leftPercent}%`;
+                btn.textContent = currentAcc === 'b' ? spec.flat : spec.sharp;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    handlePianoKeyPress(midi, btn);
+                });
+                keysContainer.appendChild(btn);
+            });
+        }
+
+        function handlePianoKeyPress(midi, keyEl) {
+            playTone(midi, Math.max(0.25, currentDur * (60 / bpm) * 0.85), 0, 'triangle', 0.25);
+            if (keyEl) {
+                keyEl.classList.add('pressed');
+                setTimeout(() => keyEl.classList.remove('pressed'), 150);
+            }
+
+            pushUndo();
+            const lastItem = scoreItems[scoreItems.length - 1];
+            if (isChordMode && lastItem && lastItem.kind === 'note' && !lastItem.tie && !lastItem.slur) {
                 if (!lastItem.midis.includes(midi)) {
                     lastItem.midis.push(midi);
                     lastItem.midis.sort((a, b) => a - b);
                 }
                 selectedIndex = scoreItems.length - 1;
-                lastItem.midis.forEach(m => playTone(m, playSec, 0, 'triangle', 0.18));
             } else {
-                const newItem = {
+                scoreItems.push({
                     kind: 'note',
                     midis: [midi],
-                    dur: selectedDur,
+                    dur: currentDur,
                     dotted: isDotted,
-                    tie: isTieMode,
-                    slur: isSlurMode,
-                    acc: selectedAcc
-                };
-                scoreItems.push(newItem);
+                    tie: isTieActive,
+                    slur: isSlurActive,
+                    acc: currentAcc
+                });
                 selectedIndex = scoreItems.length - 1;
-                playTone(midi, playSec);
             }
-
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         }
 
-        function renderPianoKeys() {
-            const keysEl = document.getElementById('keys');
-            const octLabel = document.getElementById('oct-label');
-            const startMidi = (baseOctave + 1) * 12;
-            octLabel.textContent = `C${baseOctave}〜C${baseOctave + 1}`;
-            keysEl.innerHTML = '';
+        document.getElementById('oct-down').addEventListener('click', () => {
+            if (baseOctave > 1) { baseOctave--; buildKeyboard(); }
+        });
+        document.getElementById('oct-up').addEventListener('click', () => {
+            if (baseOctave < 7) { baseOctave++; buildKeyboard(); }
+        });
 
-            const whiteOffsets = [0, 2, 4, 5, 7, 9, 11, 12];
-            const blackOffsets = [
-                { off: 1, afterWhiteIdx: 0 },
-                { off: 3, afterWhiteIdx: 1 },
-                { off: 6, afterWhiteIdx: 3 },
-                { off: 8, afterWhiteIdx: 4 },
-                { off: 10, afterWhiteIdx: 5 }
-            ];
-
-            whiteOffsets.forEach(off => {
-                const midi = startMidi + off;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'key white-key';
-                btn.innerHTML = `<span class="kname">${midiToNoteName(midi, selectedAcc)}</span>`;
-                btn.addEventListener('click', () => handleNoteInput(midi));
-                keysEl.appendChild(btn);
-            });
-
-            const whiteCount = whiteOffsets.length;
-            blackOffsets.forEach(b => {
-                const midi = startMidi + b.off;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'key black-key';
-                const leftPct = ((b.afterWhiteIdx + 1) / whiteCount) * 100;
-                btn.style.left = `${leftPct}%`;
-                btn.textContent = midiToNoteName(midi, selectedAcc).replace(/\d+$/, '');
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    handleNoteInput(midi);
+        document.querySelectorAll('[data-dur]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-dur]').forEach(b => {
+                    b.classList.remove('active-tool');
+                    b.setAttribute('aria-pressed', 'false');
                 });
-                keysEl.appendChild(btn);
+                btn.classList.add('active-tool');
+                btn.setAttribute('aria-pressed', 'true');
+                currentDur = parseFloat(btn.dataset.dur);
+            });
+        });
+
+        document.querySelectorAll('[data-acc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-acc]').forEach(b => {
+                    b.classList.remove('active-tool');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.add('active-tool');
+                btn.setAttribute('aria-pressed', 'true');
+                currentAcc = btn.dataset.acc;
+                buildKeyboard();
+                drawStaff();
+            });
+        });
+
+        function bindToggleBtn(id, getter, setter) {
+            const el = document.getElementById(id);
+            el.addEventListener('click', () => {
+                const next = !getter();
+                setter(next);
+                el.classList.toggle('active-tool', next);
+                el.setAttribute('aria-pressed', String(next));
             });
         }
+        bindToggleBtn('toggle-dot', () => isDotted, v => isDotted = v);
+        bindToggleBtn('toggle-chord', () => isChordMode, v => isChordMode = v);
+        bindToggleBtn('toggle-tie', () => isTieActive, v => isTieActive = v);
+        bindToggleBtn('toggle-slur', () => isSlurActive, v => isSlurActive = v);
 
         document.getElementById('add-rest').addEventListener('click', () => {
-            pushHistory();
-            scoreItems.push({ kind: 'rest', dur: selectedDur, dotted: isDotted });
+            pushUndo();
+            scoreItems.push({ kind: 'rest', dur: currentDur, dotted: isDotted });
             selectedIndex = scoreItems.length - 1;
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         });
 
-        function updateSelectedBar() {
+        document.getElementById('add-linebreak').addEventListener('click', () => {
+            pushUndo();
+            scoreItems.push({ kind: 'linebreak' });
+            selectedIndex = scoreItems.length - 1;
+            updateSelectedInfo();
+            drawStaff();
+        });
+
+        document.getElementById('piano-ts').addEventListener('change', drawStaff);
+
+        function updateSelectedInfo() {
             const infoEl = document.getElementById('selected-info');
-            const item = scoreItems[selectedIndex];
-            if (!item) {
+            if (selectedIndex < 0 || selectedIndex >= scoreItems.length) {
                 infoEl.textContent = "選択中: なし（楽譜上の音符・休符をクリックして選択）";
                 return;
             }
+            const item = scoreItems[selectedIndex];
             if (item.kind === 'linebreak') {
-                infoEl.textContent = `選択中: #${selectedIndex + 1} [改行]`;
-                return;
+                infoEl.textContent = `選択中: #${selectedIndex + 1} 改行`;
+            } else if (item.kind === 'rest') {
+                infoEl.textContent = `選択中: #${selectedIndex + 1} 休符 (${item.dur}拍${item.dotted ? '・付点' : ''})`;
+            } else {
+                const names = (item.midis || []).map(m => midiToNoteName(m, item.acc || '#')).join(',');
+                infoEl.textContent = `選択中: #${selectedIndex + 1} 音符 [${names}] (${item.dur}拍${item.dotted ? '・付点' : ''}${item.tie ? '・タイ' : ''}${item.slur ? '・スラー' : ''})`;
             }
-            if (item.kind === 'rest') {
-                infoEl.textContent = `選択中: #${selectedIndex + 1} [休符 ${item.dur}拍${item.dotted ? '・付点' : ''}]`;
-                return;
-            }
-            const names = (item.midis || []).map(m => midiToNoteName(m, item.acc || '#')).join('+');
-            const flags = [
-                item.dotted ? '付点' : '',
-                item.tie ? 'タイ' : '',
-                item.slur ? 'スラー' : ''
-            ].filter(Boolean).join('/');
-            infoEl.textContent = `選択中: #${selectedIndex + 1} [${names}] (${item.dur}拍${flags ? ' / ' + flags : ''})`;
         }
 
-        document.getElementById('staffCanvas').addEventListener('click', (e) => {
-            const canvas = e.currentTarget;
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const cx = (e.clientX - rect.left) * scaleX;
-            const cy = (e.clientY - rect.top) * scaleY;
-
-            const foundIdx = scoreItems.findIndex(item => {
-                const hb = item.hitBox;
-                return hb && cx >= hb.x && cx <= hb.x + hb.w && cy >= hb.y && cy <= hb.y + hb.h;
-            });
-
-            if (foundIdx !== -1) {
-                selectedIndex = foundIdx;
-                const chosen = scoreItems[selectedIndex];
-                if (chosen.kind === 'note' && chosen.midis?.length) {
-                    playTone(chosen.midis[0], 0.35);
-                }
-                updateSelectedBar();
-                drawStaff();
-            }
-        });
-
-        document.getElementById('sel-pitch-up').addEventListener('click', () => {
+        function shiftSelectedPitch(delta) {
+            if (selectedIndex < 0 || selectedIndex >= scoreItems.length) return;
             const item = scoreItems[selectedIndex];
-            if (!item || item.kind !== 'note') return;
-            pushHistory();
-            item.midis = item.midis.map(m => Math.min(108, m + 1));
-            playTone(item.midis[0], 0.35);
-            updateSelectedBar();
+            if (item.kind !== 'note' || !item.midis?.length) return;
+            pushUndo();
+            item.midis = item.midis.map(m => m + delta);
+            updateSelectedInfo();
             drawStaff();
-        });
+        }
 
-        document.getElementById('sel-pitch-down').addEventListener('click', () => {
-            const item = scoreItems[selectedIndex];
-            if (!item || item.kind !== 'note') return;
-            pushHistory();
-            item.midis = item.midis.map(m => Math.max(36, m - 1));
-            playTone(item.midis[0], 0.35);
-            updateSelectedBar();
-            drawStaff();
-        });
+        document.getElementById('sel-pitch-up').addEventListener('click', () => shiftSelectedPitch(1));
+        document.getElementById('sel-pitch-down').addEventListener('click', () => shiftSelectedPitch(-1));
 
         document.getElementById('sel-toggle-dot').addEventListener('click', () => {
+            if (selectedIndex < 0 || selectedIndex >= scoreItems.length) return;
             const item = scoreItems[selectedIndex];
-            if (!item || item.kind === 'linebreak') return;
-            pushHistory();
+            if (item.kind === 'linebreak') return;
+            pushUndo();
             item.dotted = !item.dotted;
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         });
 
         document.getElementById('sel-toggle-tie').addEventListener('click', () => {
+            if (selectedIndex < 0 || selectedIndex >= scoreItems.length) return;
             const item = scoreItems[selectedIndex];
-            if (!item || item.kind !== 'note') return;
-            pushHistory();
+            if (item.kind !== 'note') return;
+            pushUndo();
             item.tie = !item.tie;
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         });
 
         document.getElementById('sel-toggle-slur').addEventListener('click', () => {
+            if (selectedIndex < 0 || selectedIndex >= scoreItems.length) return;
             const item = scoreItems[selectedIndex];
-            if (!item || item.kind !== 'note') return;
-            pushHistory();
+            if (item.kind !== 'note') return;
+            pushUndo();
             item.slur = !item.slur;
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         });
 
         document.getElementById('sel-delete').addEventListener('click', () => {
             if (selectedIndex < 0 || selectedIndex >= scoreItems.length) return;
-            pushHistory();
+            pushUndo();
             scoreItems.splice(selectedIndex, 1);
             selectedIndex = Math.min(selectedIndex, scoreItems.length - 1);
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
-            showToast("選択した要素を削除しました");
         });
 
         document.getElementById('undo').addEventListener('click', () => {
@@ -1473,7 +1448,7 @@
             redoStack.push(JSON.stringify(scoreItems));
             scoreItems = JSON.parse(undoStack.pop());
             selectedIndex = Math.min(selectedIndex, scoreItems.length - 1);
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         });
 
@@ -1482,34 +1457,51 @@
             undoStack.push(JSON.stringify(scoreItems));
             scoreItems = JSON.parse(redoStack.pop());
             selectedIndex = Math.min(selectedIndex, scoreItems.length - 1);
-            updateSelectedBar();
+            updateSelectedInfo();
             drawStaff();
         });
 
         document.getElementById('clear').addEventListener('click', () => {
             if (!scoreItems.length) return;
-            pushHistory();
+            pushUndo();
             scoreItems = [];
             selectedIndex = -1;
-            updateSelectedBar();
-            document.getElementById('score-img-out').hidden = true;
+            updateSelectedInfo();
             drawStaff();
         });
 
-        function drawStaffLines(ctx, topY, lineGap, width, beatsPerBar, showClef) {
+        document.getElementById('staffCanvas').addEventListener('click', (e) => {
+            const canvas = e.currentTarget;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const px = (e.clientX - rect.left) * scaleX;
+            const py = (e.clientY - rect.top) * scaleY;
+
+            const foundIdx = scoreItems.findIndex(item => {
+                const hb = item.hitBox;
+                return hb && px >= hb.x && px <= hb.x + hb.w && py >= hb.y && py <= hb.y + hb.h;
+            });
+            selectedIndex = foundIdx;
+            updateSelectedInfo();
+            drawStaff();
+        });
+
+        function drawStaffLines(ctx, topY, lineGap, canvasWidth, beatsPerBar, showTimeSig) {
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1.2;
             for (let i = 0; i < 5; i++) {
                 const y = topY + i * lineGap;
                 ctx.beginPath();
                 ctx.moveTo(20, y);
-                ctx.lineTo(width - 20, y);
+                ctx.lineTo(canvasWidth - 20, y);
                 ctx.stroke();
             }
-            if (showClef) {
-                ctx.fillStyle = '#1e293b';
-                ctx.font = 'bold 28px "Noto Music", "Noto Sans JP", sans-serif';
-                ctx.fillText('𝄞', 28, topY + lineGap * 3.4);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 28px "Noto Music", serif';
+            ctx.fillText('𝄞', 26, topY + lineGap * 3.35);
+
+            if (showTimeSig) {
                 ctx.font = 'bold 13px "Fira Code", monospace';
                 ctx.fillText(`${beatsPerBar}/4`, 56, topY + lineGap * 2.5);
             }
@@ -1858,18 +1850,22 @@
             const file = e.target.files[0];
             document.getElementById('file-name').textContent = file ? file.name : "選択されていません";
         });
+
+        buildKeyboard();
+        drawStaff();
+        renderGuitarTab();
     </script>
 
     <!-- Firebase Google認証 & Firestoreチャット履歴保存 + 管理者機能 -->
     <script type="module">
-        import { initializeApp } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js)";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
         import {
             getAuth,
             GoogleAuthProvider,
             signInWithPopup,
             signOut,
             onAuthStateChanged
-        } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js)";
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
         import {
             getFirestore,
             doc,
@@ -1881,7 +1877,7 @@
             orderBy,
             writeBatch,
             serverTimestamp
-        } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js)";
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
         // ★ ここに管理者として扱いたいGoogleアカウントのメールアドレスを設定してください
         const ADMIN_EMAILS = [
