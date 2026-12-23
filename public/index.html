@@ -279,6 +279,13 @@
             background: #38bdf8;
             transition: width 0.08s linear;
         }
+        .test-staff-svg {
+            width: 100%;
+            height: 92px;
+            background: #fffdf7;
+            border-radius: 6px;
+            display: block;
+        }
 
         .metronome-display { text-align: center; font-size: 1.75rem; font-weight: bold; color: var(--primary-color); }
         .metronome-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -369,7 +376,6 @@
             align-items: center;
         }
 
-        /* 横スクロール五線譜ビュー */
         .scroll-stage {
             position: relative;
             height: 185px;
@@ -385,7 +391,6 @@
             cursor: pointer;
         }
 
-        /* 上から降ってくるピアノフロー（滝）ビュー */
         .waterfall-stage {
             position: relative;
             width: 100%;
@@ -585,7 +590,6 @@
         </div>
 
         <div class="side-panel">
-            <!-- 練習日数記録（ログイン時のみFirestore保存） -->
             <div class="card">
                 <div class="card-header">🔥 練習記録（継続ストリーク）</div>
                 <div class="card-body">
@@ -604,7 +608,6 @@
                 </div>
             </div>
 
-            <!-- 5角形 分析チャート + 実技テスト2種 -->
             <div class="card">
                 <div class="card-header">📊 練習スタイル分析（5角形＋実技テスト）</div>
                 <div class="card-body" style="align-items:center;">
@@ -619,8 +622,8 @@
                             実技テスト（マイク / MIDIで実際に演奏・ミス数＆リズム判定）
                         </div>
                         <div class="test-buttons">
-                            <button type="button" class="outline" id="start-easy-test-btn">簡単実技（エリーゼ風）</button>
-                            <button type="button" class="outline" id="start-hard-test-btn">難しめ実技（Summer風）</button>
+                            <button type="button" class="outline" id="start-easy-test-btn">簡単実技（エリーゼ前半）</button>
+                            <button type="button" class="outline" id="start-hard-test-btn">難しめ実技（Summer長尺）</button>
                         </div>
 
                         <div id="test-stage" class="test-stage">
@@ -629,6 +632,7 @@
                                 <span id="test-progress" style="font-family:var(--font-mono); color:#94a3b8;">0 / 0</span>
                             </div>
                             <div id="test-prompt" style="line-height:1.4; font-size:0.76rem; color:#cbd5e1;"></div>
+                            <svg id="test-staff-svg" class="test-staff-svg" viewBox="0 0 360 92" aria-label="テスト課題の五線譜"></svg>
                             <div class="test-meter-bar">
                                 <div id="test-meter-fill" class="test-meter-fill"></div>
                             </div>
@@ -645,7 +649,6 @@
                 </div>
             </div>
 
-            <!-- 初心者向け「まずこれ」段階ロードマップ -->
             <div class="card">
                 <div class="card-header">🌱 まずこれ（段階別ロードマップ）</div>
                 <div class="card-body">
@@ -663,7 +666,6 @@
                 </div>
             </div>
 
-            <!-- 紙楽譜読み取り＆判定 / MIDI・PDF変換スタジオ -->
             <div class="card">
                 <div class="card-header">🎼 楽譜読み取り・判定＆MIDI/PDF変換</div>
                 <div class="card-body">
@@ -674,7 +676,6 @@
                 </div>
             </div>
 
-            <!-- メトロノーム -->
             <div class="card">
                 <div class="card-header">⏱️ メトロノーム</div>
                 <div class="card-body">
@@ -688,7 +689,6 @@
                 </div>
             </div>
 
-            <!-- Webチューナー -->
             <div class="card">
                 <div class="card-header">🎸 Webチューナー</div>
                 <div class="card-body">
@@ -709,7 +709,6 @@
         </div>
     </div>
 
-    <!-- 管理者パネルモーダル -->
     <div id="admin-modal">
         <div class="modal-content" style="max-width: 780px; height: 80vh;">
             <div class="modal-header">
@@ -726,7 +725,6 @@
         </div>
     </div>
 
-    <!-- 練習スタジオ＆MIDI/PDF変換モーダル -->
     <div id="studio-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -793,7 +791,6 @@
                     </div>
                 </div>
 
-                <!-- 表示モード切り替え -->
                 <div class="mode-switch-row">
                     <strong style="font-size:0.88rem; margin-right:0.35rem;">表示モード:</strong>
                     <button type="button" class="outline active" id="mode-scroll-btn">🎼 横スクロール五線譜</button>
@@ -802,12 +799,10 @@
                     <span id="studio-meta" style="font-size:0.78rem; color:var(--text-sub); font-family:var(--font-mono);">BPM: 120 / 拍子: 4/4</span>
                 </div>
 
-                <!-- 横スクロール五線譜（音符表示・文字音名なし） -->
                 <div id="scroll-stage" class="scroll-stage">
                     <svg id="scroll-staff-svg" viewBox="0 0 980 185" aria-label="横スクロール五線譜"></svg>
                 </div>
 
-                <!-- 上から降ってくるピアノフロー -->
                 <div id="waterfall-stage" class="waterfall-stage">
                     <canvas id="waterfall-canvas" width="980" height="320"></canvas>
                 </div>
@@ -941,14 +936,100 @@
         }
 
         function midiToDiatonicStep(midi) {
-            // C4 = 60 -> step 0 (下第1加線)
             const map = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
             const oct = Math.floor(midi / 12) - 4;
             const semi = ((midi % 12) + 12) % 12;
             return oct * 7 + map[semi];
         }
 
-        // --- 練習スタジオ（横スクロール五線譜 / 上から降るピアノフロー） ---
+        function renderStaffNotesSvg(svgEl, notes, activeIdx, opts = {}) {
+            if (!svgEl) return;
+            const width = opts.width || 980;
+            const height = opts.height || 185;
+            const hitX = opts.hitX || 115;
+            const pxPerBeat = opts.pxPerBeat || 96;
+            const staffTop = opts.staffTop || 52;
+            const lineGap = opts.lineGap || 13;
+            const clefX = opts.clefX || 24;
+            const clefSize = opts.clefSize || 64;
+            const e4Step = 2;
+
+            let cursorBeat = 0;
+            let currentBeat = 0;
+            const coords = notes.map((item, idx) => {
+                const beats = Number(item.beats) || 1;
+                const b = cursorBeat;
+                if (idx === activeIdx) currentBeat = b;
+                cursorBeat += beats;
+                return { item, idx, beats, startBeat: b };
+            });
+
+            const shiftX = hitX - currentBeat * pxPerBeat;
+            let svg = '';
+
+            for (let l = 0; l < 5; l++) {
+                const y = staffTop + l * lineGap;
+                svg += `<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="#475569" stroke-width="1.2"/>`;
+            }
+
+            svg += `<text x="${clefX}" y="${staffTop + lineGap * 4.4}" font-size="${clefSize}" font-family="'Noto Music', serif" fill="#1e293b">𝄞</text>`;
+            svg += `<line x1="${hitX}" y1="10" x2="${hitX}" y2="${height - 10}" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>`;
+
+            coords.forEach(({ item, idx, beats, startBeat }) => {
+                const x = shiftX + startBeat * pxPerBeat + 22;
+                if (x < -50 || x > width + 50) return;
+
+                const isCurrent = idx === activeIdx;
+                const isPassed = idx < activeIdx;
+                const color = isCurrent ? '#4f46e5' : isPassed ? '#059669' : '#0f172a';
+
+                if (isCurrent) {
+                    svg += `<rect x="${x - 14}" y="14" width="${Math.max(28, beats * pxPerBeat - 8)}" height="${height - 28}" rx="8" fill="rgba(79,70,229,0.12)"/>`;
+                }
+
+                const midi = writtenNoteToMidi(item.note);
+                if (midi === null) {
+                    const restGlyph = beats >= 2 ? '𝄾' : '𝄽';
+                    svg += `<text x="${x}" y="${staffTop + lineGap * 2.4}" font-size="${lineGap * 2.5}" font-family="'Noto Music', serif" fill="${color}">${restGlyph}</text>`;
+                    return;
+                }
+
+                const step = midiToDiatonicStep(midi);
+                const y = staffTop + lineGap * 4 - (step - e4Step) * (lineGap / 2);
+
+                if (step <= 0) {
+                    for (let s = 0; s >= step; s -= 2) {
+                        const ly = staffTop + lineGap * 4 - (s - e4Step) * (lineGap / 2);
+                        svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="${color}" stroke-width="1.3"/>`;
+                    }
+                } else if (step >= 12) {
+                    for (let s = 12; s <= step; s += 2) {
+                        const ly = staffTop + lineGap * 4 - (s - e4Step) * (lineGap / 2);
+                        svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="${color}" stroke-width="1.3"/>`;
+                    }
+                }
+
+                const hollow = beats >= 2;
+                const rx = Math.max(6, lineGap * 0.72);
+                const ry = Math.max(4.2, lineGap * 0.48);
+                svg += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})" fill="${hollow ? '#fffdf7' : color}" stroke="${color}" stroke-width="${hollow ? '2.2' : '1'}"/>`;
+
+                if (beats < 4) {
+                    const stemUp = step < 6;
+                    const sx = stemUp ? x + rx - 0.8 : x - rx + 0.8;
+                    const stemLen = lineGap * 3.1;
+                    const sy2 = stemUp ? y - stemLen : y + stemLen;
+                    svg += `<line x1="${sx}" y1="${y}" x2="${sx}" y2="${sy2}" stroke="${color}" stroke-width="1.8"/>`;
+                    if (beats < 1) {
+                        const flagY = stemUp ? sy2 + lineGap * 0.9 : sy2 - lineGap * 0.9;
+                        svg += `<path d="M ${sx} ${sy2} Q ${sx + 10} ${flagY} ${sx + 2} ${flagY + (stemUp ? 8 : -8)}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
+                    }
+                }
+            });
+
+            svgEl.innerHTML = svg;
+        }
+
         const studioModal = document.getElementById('studio-modal');
         const studioInstrumentEl = document.getElementById('studio-instrument');
         const studioStrictnessEl = document.getElementById('studio-strictness');
@@ -977,13 +1058,15 @@
         let studioTimeSig = '4/4';
         let studioViewMode = 'scroll';
         let practiceNotes = [
-            { note: 'C4', beats: 1 },
-            { note: 'D4', beats: 1 },
-            { note: 'E4', beats: 1 },
-            { note: 'F4', beats: 1 },
-            { note: 'G4', beats: 2 },
-            { note: 'E4', beats: 1 },
-            { note: 'C4', beats: 2 }
+            { note: 'E5', beats: 0.5 }, { note: 'D#5', beats: 0.5 },
+            { note: 'E5', beats: 0.5 }, { note: 'D#5', beats: 0.5 },
+            { note: 'E5', beats: 0.5 }, { note: 'B4', beats: 0.5 },
+            { note: 'D5', beats: 0.5 }, { note: 'C5', beats: 0.5 },
+            { note: 'A4', beats: 1.5 }, { note: 'C4', beats: 0.5 },
+            { note: 'E4', beats: 0.5 }, { note: 'A4', beats: 0.5 },
+            { note: 'B4', beats: 1.5 }, { note: 'E4', beats: 0.5 },
+            { note: 'G#4', beats: 0.5 }, { note: 'B4', beats: 0.5 },
+            { note: 'C5', beats: 1.5 }
         ];
         let currentNoteIdx = 0;
         let matchHoldFrames = 0;
@@ -998,7 +1081,6 @@
         let waterfallScrollBeats = 0;
         let lastWaterfallTs = 0;
 
-        // 外部（実技テスト）からフックできるコールバック
         window.__onExternalNoteInput = null;
 
         function setStudioViewMode(mode) {
@@ -1037,7 +1119,7 @@
             }
             if (!practiceNotes.length) return;
             toggleAutorunBtn.textContent = "⏹ 譜面送り停止";
-            const stepMs = Math.max(250, (60 / Math.max(40, studioBpm)) * 1000);
+            const stepMs = Math.max(220, (60 / Math.max(40, studioBpm)) * 1000);
             autorunTimer = setInterval(() => {
                 if (currentNoteIdx < practiceNotes.length - 1) {
                     currentNoteIdx++;
@@ -1098,103 +1180,13 @@
                 return;
             }
             const beats = Number(item.beats) || 1;
-            const mark = beats >= 4 ? "𝅝" : beats >= 2 ? "𝅗𝅥" : beats >= 1 ? "♩" : "♪";
-            practiceTargetDisplayEl.textContent = `${mark} ${beats}拍`;
+            practiceTargetDisplayEl.textContent = `♪ ${currentNoteIdx + 1}/${practiceNotes.length}（${beats}拍）`;
         }
 
-        // 横スクロール五線譜（音符の玉・符尾・加線・休符で描画、文字音名なし）
         function renderScrollStaff() {
-            const hitX = 120;
-            const pxPerBeat = 104;
-            const staffTop = 52;
-            const lineGap = 13; // 5線: 52, 65, 78, 91, 104
-            const e4Step = 2; // E4 = 第1線 (y = 104)
-
-            let cursorBeat = 0;
-            let currentBeat = 0;
-            const noteCoords = practiceNotes.map((item, idx) => {
-                const beats = Number(item.beats) || 1;
-                const b = cursorBeat;
-                if (idx === currentNoteIdx) currentBeat = b;
-                cursorBeat += beats;
-                return { item, idx, beats, startBeat: b };
+            renderStaffNotesSvg(scrollStaffSvg, practiceNotes, currentNoteIdx, {
+                width: 980, height: 185, hitX: 115, pxPerBeat: 96, staffTop: 52, lineGap: 13
             });
-
-            const shiftX = hitX - currentBeat * pxPerBeat;
-            let svg = '';
-
-            // 五線
-            for (let l = 0; l < 5; l++) {
-                const y = staffTop + l * lineGap;
-                svg += `<line x1="0" y1="${y}" x2="980" y2="${y}" stroke="#475569" stroke-width="1.3"/>`;
-            }
-
-            // ト音記号（固定位置）
-            svg += `<text x="26" y="109" font-size="64" font-family="'Noto Music', serif" fill="#1e293b">𝄞</text>`;
-
-            // 判定ライン
-            svg += `<line x1="${hitX}" y1="18" x2="${hitX}" y2="168" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5,4"/>`;
-            svg += `<circle cx="${hitX}" cy="18" r="5" fill="#4f46e5"/>`;
-
-            // 音符群
-            noteCoords.forEach(({ item, idx, beats, startBeat }) => {
-                const x = shiftX + startBeat * pxPerBeat + 28;
-                if (x < -80 || x > 1060) return;
-
-                const isCurrent = idx === currentNoteIdx;
-                const isPassed = idx < currentNoteIdx;
-                const color = isCurrent ? '#4f46e5' : isPassed ? '#059669' : '#0f172a';
-
-                if (isCurrent) {
-                    svg += `<rect x="${x - 22}" y="24" width="${Math.max(44, beats * pxPerBeat - 14)}" height="132" rx="10" fill="rgba(79,70,229,0.10)"/>`;
-                }
-
-                const midi = writtenNoteToMidi(item.note);
-                if (midi === null) {
-                    const restGlyph = beats >= 2 ? '𝄾' : beats >= 1 ? '𝄽' : '𝄾';
-                    svg += `<text x="${x}" y="${staffTop + lineGap * 2.4}" font-size="34" font-family="'Noto Music', serif" fill="${color}">${restGlyph}</text>`;
-                    return;
-                }
-
-                const step = midiToDiatonicStep(midi);
-                const y = staffTop + lineGap * 4 - (step - e4Step) * (lineGap / 2);
-
-                // 加線
-                if (step <= 0) {
-                    for (let s = 0; s >= step; s -= 2) {
-                        const ly = staffTop + lineGap * 4 - (s - e4Step) * (lineGap / 2);
-                        svg += `<line x1="${x - 16}" y1="${ly}" x2="${x + 16}" y2="${ly}" stroke="${color}" stroke-width="1.5"/>`;
-                    }
-                } else if (step >= 12) {
-                    for (let s = 12; s <= step; s += 2) {
-                        const ly = staffTop + lineGap * 4 - (s - e4Step) * (lineGap / 2);
-                        svg += `<line x1="${x - 16}" y1="${ly}" x2="${x + 16}" y2="${ly}" stroke="${color}" stroke-width="1.5"/>`;
-                    }
-                }
-
-                // 符頭（全音符/2分音符は中抜き、それ以外は塗りつぶし）
-                const hollow = beats >= 2;
-                svg += `<ellipse cx="${x}" cy="${y}" rx="10.5" ry="7.2" transform="rotate(-18 ${x} ${y})" fill="${hollow ? '#fffdf7' : color}" stroke="${color}" stroke-width="${hollow ? '2.8' : '1.2'}"/>`;
-
-                // 符尾（全音符以外）
-                if (beats < 4) {
-                    const stemUp = step < 6;
-                    const sx = stemUp ? x + 9.5 : x - 9.5;
-                    const sy2 = stemUp ? y - 42 : y + 42;
-                    svg += `<line x1="${sx}" y1="${y}" x2="${sx}" y2="${sy2}" stroke="${color}" stroke-width="2.2"/>`;
-                    if (beats < 1) {
-                        const flagY = stemUp ? sy2 + 12 : sy2 - 12;
-                        svg += `<path d="M ${sx} ${sy2} Q ${sx + 13} ${flagY} ${sx + 3} ${flagY + (stemUp ? 10 : -10)}" fill="none" stroke="${color}" stroke-width="2.2"/>`;
-                    }
-                }
-
-                // 拍長バー（視覚補助）
-                if (beats > 1) {
-                    svg += `<rect x="${x + 12}" y="${y - 2}" width="${(beats - 1) * pxPerBeat - 20}" height="4" rx="2" fill="${color}" opacity="0.35"/>`;
-                }
-            });
-
-            scrollStaffSvg.innerHTML = svg;
         }
 
         scrollStaffSvg.addEventListener('click', () => {
@@ -1676,12 +1668,11 @@
             document.getElementById('file-name').textContent = file ? file.name : "選択されていません";
         });
 
-        // --- 「まずこれ」段階別ロードマップ ---
         const ROADMAPS = {
             piano: [
                 { lv: "Lv.1 基礎", title: "まずはゆっくり両手の音階・和音に慣れる", notes: [{note:"C4",beats:1},{note:"D4",beats:1},{note:"E4",beats:1},{note:"F4",beats:1},{note:"G4",beats:2}] },
-                { lv: "Lv.2 表現", title: "アルペジオ・強弱（エリーゼのために相当）", notes: [{note:"E5",beats:0.5},{note:"D#5",beats:0.5},{note:"E5",beats:0.5},{note:"D#5",beats:0.5},{note:"E5",beats:0.5},{note:"B4",beats:0.5}] },
-                { lv: "Lv.3 目標", title: "一定の拍感と伴奏のバランス（Summer相当）", notes: [{note:"D4",beats:1},{note:"A4",beats:1},{note:"G4",beats:1},{note:"F#4",beats:1},{note:"E4",beats:2}] }
+                { lv: "Lv.2 表現", title: "エリーゼのために前半分（17音）", notes: practiceNotes.slice() },
+                { lv: "Lv.3 目標", title: "一定の拍感と伴奏のバランス（Summer相当）", notes: [{note:"D4",beats:1},{note:"A4",beats:1},{note:"G4",beats:0.5},{note:"F#4",beats:0.5},{note:"E4",beats:1},{note:"A4",beats:1}] }
             ],
             guitar: [
                 { lv: "Lv.1 基礎", title: "開放弦と単音リズム練習", notes: [{note:"E2",beats:1},{note:"A2",beats:1},{note:"D3",beats:1},{note:"G3",beats:1}] },
@@ -1762,32 +1753,43 @@
         renderRoadmap();
         renderPracticeSequence();
 
-        // --- 実技テスト（マイク/MIDIで実際に演奏、ミス数＆リズムズレで判定） ---
         const PRACTICAL_TESTS = {
             easy: {
                 key: "easy",
-                label: "簡単実技（エリーゼ風・一定拍）",
-                bpm: 90,
+                label: "簡単実技（エリーゼのために前半・24音）",
+                bpm: 96,
                 notes: [
-                    { note: "E5", beats: 1 },
-                    { note: "D#5", beats: 1 },
-                    { note: "E5", beats: 1 },
-                    { note: "D#5", beats: 1 },
-                    { note: "E5", beats: 1 },
-                    { note: "B4", beats: 1 }
+                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
+                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
+                    { note: "E5", beats: 0.5 }, { note: "B4", beats: 0.5 },
+                    { note: "D5", beats: 0.5 }, { note: "C5", beats: 0.5 },
+                    { note: "A4", beats: 1.5 }, { note: "C4", beats: 0.5 },
+                    { note: "E4", beats: 0.5 }, { note: "A4", beats: 0.5 },
+                    { note: "B4", beats: 1.5 }, { note: "E4", beats: 0.5 },
+                    { note: "G#4", beats: 0.5 }, { note: "B4", beats: 0.5 },
+                    { note: "C5", beats: 1.5 }, { note: "E4", beats: 0.5 },
+                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
+                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
+                    { note: "E5", beats: 0.5 }, { note: "B4", beats: 0.5 }
                 ]
             },
             hard: {
                 key: "hard",
-                label: "難しめ実技（Summer風・跳躍＆リズム）",
-                bpm: 112,
+                label: "難しめ実技（Summer長尺・24音）",
+                bpm: 118,
                 notes: [
-                    { note: "D4", beats: 1 },
-                    { note: "A4", beats: 1 },
-                    { note: "G4", beats: 0.5 },
-                    { note: "F#4", beats: 0.5 },
-                    { note: "E4", beats: 1 },
-                    { note: "A4", beats: 1 }
+                    { note: "D4", beats: 1 }, { note: "A4", beats: 1 },
+                    { note: "G4", beats: 0.5 }, { note: "F#4", beats: 0.5 },
+                    { note: "E4", beats: 1 }, { note: "A4", beats: 1 },
+                    { note: "D5", beats: 1 }, { note: "A4", beats: 0.5 },
+                    { note: "G4", beats: 0.5 }, { note: "F#4", beats: 1 },
+                    { note: "E4", beats: 0.5 }, { note: "F#4", beats: 0.5 },
+                    { note: "G4", beats: 1 }, { note: "D5", beats: 1 },
+                    { note: "B4", beats: 0.5 }, { note: "A4", beats: 0.5 },
+                    { note: "G4", beats: 1 }, { note: "F#4", beats: 1 },
+                    { note: "E4", beats: 0.5 }, { note: "D4", beats: 0.5 },
+                    { note: "A4", beats: 1 }, { note: "G4", beats: 0.5 },
+                    { note: "F#4", beats: 0.5 }, { note: "D4", beats: 2 }
                 ]
             }
         };
@@ -1823,11 +1825,10 @@
             document.getElementById("test-stage").classList.remove("active");
 
             if (saveResult && current) {
-                const total = current.notes.length;
                 const avgOffset = testRhythmOffsetsMs.length
                     ? Math.round(testRhythmOffsetsMs.reduce((a, b) => a + b, 0) / testRhythmOffsetsMs.length)
-                    : 400;
-                const missPenalty = testMissCount * 16;
+                    : 450;
+                const missPenalty = testMissCount * 6;
                 const rhythmPenalty = Math.min(35, Math.round(avgOffset / 25));
                 const score = Math.max(0, Math.min(100, 100 - missPenalty - rhythmPenalty));
 
@@ -1872,14 +1873,18 @@
                 });
                 accMs += (Number(n.beats) || 1) * beatMs;
             });
-            const totalDurationMs = accMs + beatMs * 0.6;
+            const totalDurationMs = accMs + beatMs * 0.5;
 
+            const testStaffSvg = document.getElementById("test-staff-svg");
             document.getElementById("test-stage").classList.add("active");
             document.getElementById("test-title").textContent = def.label;
             document.getElementById("test-prompt").textContent = `BPM ${def.bpm} で止まらず演奏（マイク/MIDI対応）`;
             document.getElementById("test-miss-display").textContent = "ミス: 0";
             document.getElementById("test-rhythm-display").textContent = "リズムズレ: --";
             document.getElementById("test-feedback").textContent = "スタート！";
+            renderStaffNotesSvg(testStaffSvg, def.notes, 0, {
+                width: 360, height: 92, hitX: 68, pxPerBeat: 48, staffTop: 22, lineGap: 8.5, clefX: 8, clefSize: 38
+            });
 
             const handleInput = (midiNum, exactMidiFloat, nowMs) => {
                 if (!activePracticalTest) return;
@@ -1925,6 +1930,7 @@
                 const pct = Math.min(100, Math.round((elapsed / totalDurationMs) * 100));
                 document.getElementById("test-meter-fill").style.width = `${pct}%`;
 
+                let changed = false;
                 while (testNoteIndex < noteSchedules.length && elapsed > noteSchedules[testNoteIndex].endMs) {
                     if (!testNoteMatched) {
                         testMissCount++;
@@ -1933,6 +1939,13 @@
                     }
                     testNoteIndex++;
                     testNoteMatched = false;
+                    changed = true;
+                }
+
+                if (changed && testNoteIndex < def.notes.length) {
+                    renderStaffNotesSvg(testStaffSvg, def.notes, testNoteIndex, {
+                        width: 360, height: 92, hitX: 68, pxPerBeat: 48, staffTop: 22, lineGap: 8.5, clefX: 8, clefSize: 38
+                    });
                 }
 
                 const shownIdx = Math.min(testNoteIndex + 1, noteSchedules.length);
