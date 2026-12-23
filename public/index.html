@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>otomo - AI音楽学習 &amp; 楽譜プラットフォーム</title>
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap)" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Fira+Code:wght@400;600&family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary-color: #4f46e5;
@@ -179,6 +179,15 @@
         button.success:hover { background-color: #059669; }
         button.danger, button.ng { background-color: #ef4444; }
         button.danger:hover, button.ng:hover { background-color: #dc2626; }
+        button.outline {
+            background: #fff;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        button.outline.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
 
         select {
             font: inherit;
@@ -222,6 +231,40 @@
             display: flex;
             flex-direction: column;
             gap: 0.85rem;
+        }
+
+        .test-panel {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .test-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+        }
+        .test-stage {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 0.65rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.45rem;
+            font-size: 0.8rem;
+        }
+        .test-stage.active { display: flex; }
+        .test-scores-row {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-sub);
         }
 
         .metronome-display { text-align: center; font-size: 1.75rem; font-weight: bold; color: var(--primary-color); }
@@ -306,11 +349,97 @@
             gap: 0.4rem;
         }
 
+        .mode-switch-row {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* 横スクロール譜面ビュー */
+        .scroll-stage {
+            position: relative;
+            height: 150px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        .scroll-hit-line {
+            position: absolute;
+            left: 92px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #38bdf8;
+            box-shadow: 0 0 12px #38bdf8;
+            z-index: 5;
+        }
+        .scroll-track {
+            position: relative;
+            height: 100%;
+            min-width: 100%;
+            transition: transform 0.14s linear;
+        }
+        .scroll-note-bar {
+            position: absolute;
+            top: 36px;
+            height: 76px;
+            border-radius: 8px;
+            background: #334155;
+            border: 2px solid #64748b;
+            color: #f8fafc;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        .scroll-note-bar.current {
+            background: #4f46e5;
+            border-color: #a5b4fc;
+            box-shadow: 0 0 14px rgba(79, 70, 229, 0.8);
+            font-weight: 700;
+        }
+        .scroll-note-bar.passed {
+            background: #065f46;
+            border-color: #34d399;
+            opacity: 0.75;
+        }
+        .scroll-note-bar.rest {
+            background: #1e293b;
+            border-style: dashed;
+            color: #94a3b8;
+        }
+
+        /* 上から降ってくるピアノフロー（滝）ビュー */
+        .waterfall-stage {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: #090d16;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        .waterfall-stage.active { display: block; }
+        #waterfall-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
         .note-sequence {
             display: flex;
             flex-wrap: wrap;
             gap: 0.4rem;
-            max-height: 170px;
+            max-height: 130px;
             overflow-y: auto;
             padding: 0.5rem;
             background: #f8fafc;
@@ -411,7 +540,7 @@
         }
 
         .modal-content {
-            background: white; width: 100%; max-width: 1040px; max-height: 92vh;
+            background: white; width: 100%; max-width: 1080px; max-height: 92vh;
             border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
         }
@@ -507,13 +636,37 @@
                 </div>
             </div>
 
-            <!-- 5角形 分析チャート -->
+            <!-- 5角形 分析チャート + 2種類テスト -->
             <div class="card">
-                <div class="card-header">📊 練習スタイル分析（5角形）</div>
+                <div class="card-header">📊 練習スタイル分析（5角形＋テスト）</div>
                 <div class="card-body" style="align-items:center;">
                     <svg id="radar-chart" width="260" height="230" viewBox="0 0 260 230" aria-label="5角形分析チャート"></svg>
-                    <div style="font-size:0.76rem; color:var(--text-sub); text-align:center;">
-                        練習記録や判定結果に応じて各バランスが伸びます
+                    <div class="test-scores-row" style="width:100%;">
+                        <span>簡単テスト: <strong id="easy-test-score">--</strong></span>
+                        <span>難しめテスト: <strong id="hard-test-score">--</strong></span>
+                    </div>
+
+                    <div class="test-panel">
+                        <div style="font-size:0.78rem; font-weight:700; color:var(--text-main);">
+                            両手バランス診断テスト（成績が5角形に反映）
+                        </div>
+                        <div class="test-buttons">
+                            <button type="button" class="outline" id="start-easy-test-btn">簡単テスト（エリーゼ風）</button>
+                            <button type="button" class="outline" id="start-hard-test-btn">難しめテスト（Summer風）</button>
+                        </div>
+
+                        <div id="test-stage" class="test-stage">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong id="test-title" style="color:#38bdf8;">テスト</strong>
+                                <span id="test-progress" style="font-family:var(--font-mono); color:#94a3b8;">1 / 4</span>
+                            </div>
+                            <div id="test-prompt" style="line-height:1.45;"></div>
+                            <div id="test-choices" style="display:flex; flex-direction:column; gap:0.35rem;"></div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.2rem;">
+                                <span id="test-feedback" style="font-size:0.75rem; color:#6ee7b7;"></span>
+                                <button type="button" class="secondary" id="cancel-test-btn" style="padding:0.25rem 0.55rem; font-size:0.72rem;">中断</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -541,7 +694,7 @@
                 <div class="card-header">🎼 楽譜読み取り・判定＆MIDI/PDF変換</div>
                 <div class="card-body">
                     <p style="font-size:0.83rem; color:var(--text-sub);">
-                        紙楽譜の読み取り・リアルタイム演奏判定（マイク / MIDIキーボード）と、MIDI（.mid）・PDF書き出しができます。
+                        横スクロール譜面または上から降るピアノフローで、マイク／MIDI判定・MIDI・PDF出力ができます。
                     </p>
                     <button type="button" id="open-studio-btn">🚀 練習スタジオを開く</button>
                 </div>
@@ -666,9 +819,28 @@
                     </div>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-                    <strong style="font-size:0.88rem;">読み取り音符リスト（クリックで位置移動 / ×で削除）</strong>
+                <!-- 表示モード切り替え -->
+                <div class="mode-switch-row">
+                    <strong style="font-size:0.88rem; margin-right:0.35rem;">表示モード:</strong>
+                    <button type="button" class="outline active" id="mode-scroll-btn">➡️ 横スクロール譜面（最初から流す）</button>
+                    <button type="button" class="outline" id="mode-waterfall-btn">⬇️ ピアノフロー（上から降ってくる）</button>
+                    <button type="button" class="secondary" id="toggle-autorun-btn" style="margin-left:auto;">▶ 自動再生デモ</button>
                     <span id="studio-meta" style="font-size:0.78rem; color:var(--text-sub); font-family:var(--font-mono);">BPM: 120 / 拍子: 4/4</span>
+                </div>
+
+                <!-- 横スクロール譜面 -->
+                <div id="scroll-stage" class="scroll-stage">
+                    <div class="scroll-hit-line" title="判定ライン"></div>
+                    <div id="scroll-track" class="scroll-track"></div>
+                </div>
+
+                <!-- 上から降ってくるピアノフロー -->
+                <div id="waterfall-stage" class="waterfall-stage">
+                    <canvas id="waterfall-canvas" width="980" height="320"></canvas>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                    <strong style="font-size:0.85rem;">音符リスト（クリックで位置移動 / ×で削除）</strong>
                 </div>
                 <div class="note-sequence" id="note-sequence"></div>
 
@@ -700,9 +872,11 @@
 
         function showToast(msg, type = 'ok') {
             const t = document.getElementById('toast');
+            if (!t) return;
             t.textContent = msg;
             t.className = 'toast ' + type + ' show';
-            setTimeout(() => t.classList.remove('show'), 2500);
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
         }
         window.showToast = showToast;
 
@@ -799,6 +973,7 @@
             return `${noteStrings[idx]}${oct}`;
         }
 
+        // --- 練習スタジオ（横スクロール譜面 / 上から降るピアノフロー切替） ---
         const studioModal = document.getElementById('studio-modal');
         const studioInstrumentEl = document.getElementById('studio-instrument');
         const studioStrictnessEl = document.getElementById('studio-strictness');
@@ -815,14 +990,25 @@
         const practiceDiffDisplayEl = document.getElementById('practice-diff-display');
         const practiceMicBtn = document.getElementById('practice-mic-btn');
         const practiceResetBtn = document.getElementById('practice-reset-btn');
+        const modeScrollBtn = document.getElementById('mode-scroll-btn');
+        const modeWaterfallBtn = document.getElementById('mode-waterfall-btn');
+        const scrollStageEl = document.getElementById('scroll-stage');
+        const scrollTrackEl = document.getElementById('scroll-track');
+        const waterfallStageEl = document.getElementById('waterfall-stage');
+        const waterfallCanvas = document.getElementById('waterfall-canvas');
+        const toggleAutorunBtn = document.getElementById('toggle-autorun-btn');
 
         let studioBpm = 120;
         let studioTimeSig = '4/4';
+        let studioViewMode = 'scroll'; // 'scroll' | 'waterfall'
         let practiceNotes = [
             { note: 'C4', beats: 1 },
             { note: 'D4', beats: 1 },
             { note: 'E4', beats: 1 },
-            { note: 'F4', beats: 1 }
+            { note: 'F4', beats: 1 },
+            { note: 'G4', beats: 2 },
+            { note: 'E4', beats: 1 },
+            { note: 'C4', beats: 2 }
         ];
         let currentNoteIdx = 0;
         let matchHoldFrames = 0;
@@ -832,13 +1018,70 @@
         let practiceAnalyser = null;
         let practiceIsRunning = false;
         let practiceRafId = null;
+        let autorunTimer = null;
+        let waterfallRafId = null;
+        let waterfallScrollBeats = 0;
+        let lastWaterfallTs = 0;
+
+        function setStudioViewMode(mode) {
+            studioViewMode = mode;
+            if (mode === 'scroll') {
+                modeScrollBtn.classList.add('active');
+                modeWaterfallBtn.classList.remove('active');
+                scrollStageEl.style.display = 'flex';
+                waterfallStageEl.classList.remove('active');
+                stopWaterfallLoop();
+                renderScrollTrack();
+            } else {
+                modeWaterfallBtn.classList.add('active');
+                modeScrollBtn.classList.remove('active');
+                scrollStageEl.style.display = 'none';
+                waterfallStageEl.classList.add('active');
+                startWaterfallLoop();
+            }
+        }
+
+        modeScrollBtn.addEventListener('click', () => setStudioViewMode('scroll'));
+        modeWaterfallBtn.addEventListener('click', () => setStudioViewMode('waterfall'));
+
+        function stopAutorun() {
+            if (autorunTimer) {
+                clearInterval(autorunTimer);
+                autorunTimer = null;
+            }
+            toggleAutorunBtn.textContent = "▶ 自動再生デモ";
+        }
+
+        toggleAutorunBtn.addEventListener('click', () => {
+            if (autorunTimer) {
+                stopAutorun();
+                return;
+            }
+            if (!practiceNotes.length) return;
+            toggleAutorunBtn.textContent = "⏹ 自動再生停止";
+            const stepMs = Math.max(250, (60 / Math.max(40, studioBpm)) * 1000);
+            autorunTimer = setInterval(() => {
+                if (currentNoteIdx < practiceNotes.length - 1) {
+                    currentNoteIdx++;
+                    waterfallScrollBeats = practiceNotes.slice(0, currentNoteIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
+                    renderPracticeSequence();
+                } else {
+                    stopAutorun();
+                    showToast("自動再生デモが完了しました");
+                }
+            }, stepMs);
+        });
 
         document.getElementById('open-studio-btn').addEventListener('click', () => {
             studioModal.style.display = 'flex';
             renderPracticeSequence();
+            if (studioViewMode === 'waterfall') startWaterfallLoop();
         });
+
         function closeStudio() {
             stopPracticeMic();
+            stopAutorun();
+            stopWaterfallLoop();
             studioModal.style.display = 'none';
         }
         document.getElementById('close-studio-btn').addEventListener('click', closeStudio);
@@ -849,6 +1092,7 @@
             studioBpm = tempo;
             studioTimeSig = timeSignature;
             currentNoteIdx = 0;
+            waterfallScrollBeats = 0;
             matchHoldFrames = 0;
             renderPracticeSequence();
         };
@@ -884,12 +1128,147 @@
             }
         }
 
+        function renderScrollTrack() {
+            const pxPerBeat = 96;
+            const hitLineX = 92;
+            let cursorBeat = 0;
+            let currentStartBeat = 0;
+            let totalWidth = 600;
+            scrollTrackEl.innerHTML = '';
+
+            practiceNotes.forEach((item, idx) => {
+                const beats = Number(item.beats) || 1;
+                const left = cursorBeat * pxPerBeat;
+                const width = Math.max(46, beats * pxPerBeat - 8);
+                if (idx === currentNoteIdx) currentStartBeat = cursorBeat;
+
+                const bar = document.createElement('div');
+                const isRest = String(item.note).toUpperCase() === 'REST';
+                bar.className = 'scroll-note-bar' +
+                    (idx === currentNoteIdx ? ' current' : idx < currentNoteIdx ? ' passed' : '') +
+                    (isRest ? ' rest' : '');
+                bar.style.left = `${left}px`;
+                bar.style.width = `${width}px`;
+                bar.innerHTML = `<span>${item.note}</span><span style="font-size:0.68rem;opacity:0.85;">${beats}拍</span>`;
+                bar.addEventListener('click', () => {
+                    currentNoteIdx = idx;
+                    waterfallScrollBeats = currentStartBeat;
+                    matchHoldFrames = 0;
+                    renderPracticeSequence();
+                });
+                scrollTrackEl.appendChild(bar);
+                cursorBeat += beats;
+            });
+
+            totalWidth = Math.max(600, cursorBeat * pxPerBeat + 300);
+            scrollTrackEl.style.width = `${totalWidth}px`;
+            const offsetX = hitLineX - currentStartBeat * pxPerBeat;
+            scrollTrackEl.style.transform = `translateX(${offsetX}px)`;
+        }
+
+        function stopWaterfallLoop() {
+            if (waterfallRafId) {
+                cancelAnimationFrame(waterfallRafId);
+                waterfallRafId = null;
+            }
+        }
+
+        function startWaterfallLoop() {
+            stopWaterfallLoop();
+            lastWaterfallTs = performance.now();
+            const draw = (ts) => {
+                if (studioViewMode !== 'waterfall' || studioModal.style.display !== 'flex') return;
+                const dt = Math.min(0.05, (ts - lastWaterfallTs) / 1000);
+                lastWaterfallTs = ts;
+
+                const targetBeat = practiceNotes.slice(0, currentNoteIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
+                const speedBeatsPerSec = Math.max(0.8, studioBpm / 60);
+                if (autorunTimer || practiceIsRunning) {
+                    waterfallScrollBeats += dt * speedBeatsPerSec;
+                } else {
+                    waterfallScrollBeats += (targetBeat - waterfallScrollBeats) * Math.min(1, dt * 8);
+                }
+
+                renderWaterfallCanvas();
+                waterfallRafId = requestAnimationFrame(draw);
+            };
+            waterfallRafId = requestAnimationFrame(draw);
+        }
+
+        function renderWaterfallCanvas() {
+            const ctx = waterfallCanvas.getContext('2d');
+            const w = waterfallCanvas.width;
+            const h = waterfallCanvas.height;
+            const keyHeight = 58;
+            const hitY = h - keyHeight;
+            const pxPerBeat = 82;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, w, h);
+
+            // 鍵盤レーン（MIDI 48〜84 の3オクターブ表示）
+            const minMidi = 48;
+            const maxMidi = 84;
+            const laneCount = maxMidi - minMidi + 1;
+            const laneW = w / laneCount;
+
+            for (let m = minMidi; m <= maxMidi; m++) {
+                const i = m - minMidi;
+                const x = i * laneW;
+                const semi = m % 12;
+                const isBlack = [1, 3, 6, 8, 10].includes(semi);
+                ctx.fillStyle = isBlack ? 'rgba(30,41,59,0.55)' : 'rgba(15,23,42,0.4)';
+                ctx.fillRect(x, 0, laneW, hitY);
+
+                ctx.fillStyle = isBlack ? '#1e293b' : '#f8fafc';
+                ctx.fillRect(x + 1, hitY, Math.max(1, laneW - 2), keyHeight);
+                ctx.strokeStyle = '#0f172a';
+                ctx.strokeRect(x, hitY, laneW, keyHeight);
+            }
+
+            // 判定ライン
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(0, hitY - 3, w, 3);
+
+            // 落下ノーツ
+            let beatCursor = 0;
+            practiceNotes.forEach((item, idx) => {
+                const beats = Number(item.beats) || 1;
+                const midi = writtenNoteToMidi(item.note);
+                const noteHeight = Math.max(16, beats * pxPerBeat - 4);
+                const bottomY = hitY - (beatCursor - waterfallScrollBeats) * pxPerBeat;
+                const topY = bottomY - noteHeight;
+
+                if (midi !== null && bottomY > 0 && topY < hitY) {
+                    const clampedMidi = Math.max(minMidi, Math.min(maxMidi, midi));
+                    const x = (clampedMidi - minMidi) * laneW + 2;
+                    const bw = Math.max(10, laneW - 4);
+
+                    if (idx === currentNoteIdx) ctx.fillStyle = '#6366f1';
+                    else if (idx < currentNoteIdx) ctx.fillStyle = '#10b981';
+                    else ctx.fillStyle = '#38bdf8';
+
+                    ctx.beginPath();
+                    ctx.roundRect(x, topY, bw, noteHeight, 5);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 11px "Fira Code", monospace';
+                    ctx.fillText(item.note, x + 3, Math.max(14, topY + 13));
+                }
+                beatCursor += beats;
+            });
+        }
+
         function renderPracticeSequence() {
             noteSequenceEl.innerHTML = '';
             if (!practiceNotes.length) {
                 noteSequenceEl.innerHTML = `<span style="font-size:0.8rem; color:var(--text-sub);">音符がありません</span>`;
                 practiceTargetDisplayEl.textContent = "--";
                 updateTargetHeader();
+                renderScrollTrack();
+                renderWaterfallCanvas();
                 return;
             }
             practiceNotes.forEach((item, idx) => {
@@ -902,6 +1281,7 @@
                 btn.textContent = `${item.note} (${item.beats})`;
                 btn.addEventListener('click', () => {
                     currentNoteIdx = idx;
+                    waterfallScrollBeats = practiceNotes.slice(0, idx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
                     matchHoldFrames = 0;
                     renderPracticeSequence();
                 });
@@ -922,6 +1302,8 @@
                 noteSequenceEl.appendChild(wrap);
             });
             updateTargetHeader();
+            renderScrollTrack();
+            renderWaterfallCanvas();
         }
 
         studioInstrumentEl.addEventListener('change', () => {
@@ -975,7 +1357,9 @@
         });
 
         practiceResetBtn.addEventListener('click', () => {
+            stopAutorun();
             currentNoteIdx = 0;
+            waterfallScrollBeats = 0;
             matchHoldFrames = 0;
             practiceVerdictEl.textContent = "待機中";
             practiceVerdictEl.className = "practice-verdict";
@@ -1254,129 +1638,7 @@
             document.getElementById('file-name').textContent = file ? file.name : "選択されていません";
         });
 
-        renderPracticeSequence();
-    </script>
-
-    <script type="module">
-        import { initializeApp } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js)";
-        import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithPopup,
-            signOut,
-            onAuthStateChanged
-        } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js)";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            collection,
-            addDoc,
-            getDocs,
-            query,
-            orderBy,
-            writeBatch,
-            serverTimestamp
-        } from "[https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js](https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js)";
-
-        // ★ ここに管理者として扱いたいGoogleアカウントのメールアドレスを設定してください
-        const ADMIN_EMAILS = [
-            "iyokou.deizin@gmail.com"
-        ];
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyA5TNR7IeU8ehTrXg7mPTGX2kwmSxbWoz0",
-            authDomain: "otomo-a935f.firebaseapp.com",
-            projectId: "otomo-a935f",
-            storageBucket: "otomo-a935f.firebasestorage.app",
-            messagingSenderId: "1078429080792",
-            appId: "1:1078429080792:web:a0fa5c79cf19b5ffa68bad",
-            measurementId: "G-G05GTL3WEW"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const provider = new GoogleAuthProvider();
-
-        const loginBtn = document.getElementById("login-btn");
-        const logoutBtn = document.getElementById("logout-btn");
-        const openAdminBtn = document.getElementById("open-admin-btn");
-        const adminBadge = document.getElementById("admin-badge");
-        const adminModal = document.getElementById("admin-modal");
-        const adminUserList = document.getElementById("admin-user-list");
-        const userInfo = document.getElementById("user-info");
-        const historyStatus = document.getElementById("history-status");
-        const clearHistoryBtn = document.getElementById("clear-history-btn");
-        const chatBox = document.getElementById("chat-box");
-        const streakDaysEl = document.getElementById("streak-days");
-        const totalDaysEl = document.getElementById("total-days");
-        const checkinBtn = document.getElementById("checkin-btn");
-        const practiceSaveNoteEl = document.getElementById("practice-save-note");
-
-        const DEFAULT_WELCOME_HTML = `こんにちは！otomoへようこそ。音楽の質問だけでなく、楽譜の画像や演奏動画をアップロードしてAIに分析してもらうこともできますよ！`;
-
-        function getVerifiedGoogleUser(user) {
-            if (!user || user.isAnonymous) return null;
-            const hasGoogle = Array.isArray(user.providerData) &&
-                user.providerData.some(p => p.providerId === "google.com");
-            return hasGoogle ? user : null;
-        }
-
-        function isAdminUser(user) {
-            if (!user || !user.email) return false;
-            return ADMIN_EMAILS.includes(user.email.toLowerCase());
-        }
-
-        let verifiedUser = null;
-        let isAdmin = false;
-        let radarScores = { pitch: 35, rhythm: 35, reading: 30, streak: 15, challenge: 20 };
-
-        function drawRadarChart(scores = radarScores) {
-            const svg = document.getElementById("radar-chart");
-            const cx = 130, cy = 115, r = 78;
-            const labels = [
-                { key: "pitch", text: "音程" },
-                { key: "rhythm", text: "リズム" },
-                { key: "reading", text: "譜読み" },
-                { key: "streak", text: "継続力" },
-                { key: "challenge", text: "挑戦曲" }
-            ];
-            const pointAt = (idx, ratio) => {
-                const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
-                return [cx + Math.cos(ang) * r * ratio, cy + Math.sin(ang) * r * ratio];
-            };
-            let html = "";
-            [0.33, 0.66, 1].forEach(level => {
-                const pts = labels.map((_, i) => pointAt(i, level).join(",")).join(" ");
-                html += `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
-            });
-            labels.forEach((l, i) => {
-                const [x, y] = pointAt(i, 1);
-                const [lx, ly] = pointAt(i, 1.24);
-                html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
-                html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#334155">${l.text}</text>`;
-            });
-            const dataPts = labels.map((l, i) => pointAt(i, Math.max(0.1, Math.min(1, (scores[l.key] || 0) / 100))).join(",")).join(" ");
-            html += `<polygon points="${dataPts}" fill="rgba(79,70,229,0.28)" stroke="#4f46e5" stroke-width="2"/>`;
-            svg.innerHTML = html;
-        }
-        drawRadarChart();
-
-        window.recordReadingChallenge = function() {
-            radarScores.reading = Math.min(100, radarScores.reading + 10);
-            radarScores.challenge = Math.min(100, radarScores.challenge + 8);
-            drawRadarChart();
-        };
-
-        window.updateRadarFromPractice = function(accuracyPercent) {
-            radarScores.pitch = Math.round((radarScores.pitch + accuracyPercent) / 2);
-            radarScores.rhythm = Math.min(100, radarScores.rhythm + 10);
-            radarScores.challenge = Math.min(100, radarScores.challenge + 12);
-            drawRadarChart();
-        };
-
+        // --- 「まずこれ」段階別ロードマップ ---
         const ROADMAPS = {
             piano: [
                 { lv: "Lv.1 基礎", title: "まずはゆっくり両手の音階・和音に慣れる", notes: [{note:"C4",beats:1},{note:"D4",beats:1},{note:"E4",beats:1},{note:"F4",beats:1},{note:"G4",beats:2}] },
@@ -1421,27 +1683,282 @@
         };
 
         function renderRoadmap() {
-            const inst = document.getElementById("roadmap-instrument").value;
+            const selectEl = document.getElementById("roadmap-instrument");
             const list = document.getElementById("roadmap-list");
+            if (!selectEl || !list) return;
+            const inst = selectEl.value;
             list.innerHTML = "";
             (ROADMAPS[inst] || ROADMAPS.piano).forEach(item => {
                 const div = document.createElement("div");
                 div.className = "step-card";
-                div.innerHTML = `
-                    <span class="step-badge">${item.lv}</span>
-                    <div style="font-size:0.84rem; font-weight:700;">${item.title}</div>
-                    <button type="button" class="secondary" style="padding:0.35rem 0.6rem; font-size:0.75rem;">スタジオで練習する</button>
-                `;
-                div.querySelector("button").addEventListener("click", () => {
+
+                const badge = document.createElement("span");
+                badge.className = "step-badge";
+                badge.textContent = item.lv;
+
+                const title = document.createElement("div");
+                title.style.fontSize = "0.84rem";
+                title.style.fontWeight = "700";
+                title.textContent = item.title;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "secondary";
+                btn.style.padding = "0.35rem 0.6rem";
+                btn.style.fontSize = "0.75rem";
+                btn.textContent = "スタジオで練習する";
+                btn.addEventListener("click", () => {
                     document.getElementById("studio-instrument").value = inst;
                     window.setStudioNotes(item.notes, 100, "4/4");
                     document.getElementById("studio-modal").style.display = "flex";
+                    if (studioViewMode === 'waterfall') startWaterfallLoop();
                 });
+
+                div.appendChild(badge);
+                div.appendChild(title);
+                div.appendChild(btn);
                 list.appendChild(div);
             });
         }
         document.getElementById("roadmap-instrument").addEventListener("change", renderRoadmap);
         renderRoadmap();
+        renderPracticeSequence();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            collection,
+            addDoc,
+            getDocs,
+            query,
+            orderBy,
+            writeBatch,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const ADMIN_EMAILS = [
+            "iyokou.deizin@gmail.com"
+        ];
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA5TNR7IeU8ehTrXg7mPTGX2kwmSxbWoz0",
+            authDomain: "otomo-a935f.firebaseapp.com",
+            projectId: "otomo-a935f",
+            storageBucket: "otomo-a935f.firebasestorage.app",
+            messagingSenderId: "1078429080792",
+            appId: "1:1078429080792:web:a0fa5c79cf19b5ffa68bad",
+            measurementId: "G-G05GTL3WEW"
+        };
+
+        const loginBtn = document.getElementById("login-btn");
+        const logoutBtn = document.getElementById("logout-btn");
+        const openAdminBtn = document.getElementById("open-admin-btn");
+        const adminBadge = document.getElementById("admin-badge");
+        const adminModal = document.getElementById("admin-modal");
+        const adminUserList = document.getElementById("admin-user-list");
+        const userInfo = document.getElementById("user-info");
+        const historyStatus = document.getElementById("history-status");
+        const clearHistoryBtn = document.getElementById("clear-history-btn");
+        const chatBox = document.getElementById("chat-box");
+        const streakDaysEl = document.getElementById("streak-days");
+        const totalDaysEl = document.getElementById("total-days");
+        const checkinBtn = document.getElementById("checkin-btn");
+        const practiceSaveNoteEl = document.getElementById("practice-save-note");
+
+        const DEFAULT_WELCOME_HTML = `こんにちは！otomoへようこそ。音楽の質問だけでなく、楽譜の画像や演奏動画をアップロードしてAIに分析してもらうこともできますよ！`;
+
+        let app = null, auth = null, db = null, provider = null, firebaseReady = false;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            firebaseReady = true;
+        } catch (err) {
+            console.error("Firebase初期化エラー:", err);
+            window.showToast("Firebaseの初期化に失敗しました: " + err.message, "error");
+        }
+
+        function getVerifiedGoogleUser(user) {
+            if (!user || user.isAnonymous) return null;
+            const hasGoogle = Array.isArray(user.providerData) &&
+                user.providerData.some(p => p.providerId === "google.com");
+            return hasGoogle ? user : null;
+        }
+
+        function isAdminUser(user) {
+            if (!user || !user.email) return false;
+            return ADMIN_EMAILS.includes(user.email.toLowerCase());
+        }
+
+        let verifiedUser = null;
+        let isAdmin = false;
+
+        // 5角形スコア管理（練習記録＋マイク/MIDI＋2種類テスト）
+        let basePracticeScores = { pitch: 35, rhythm: 35, reading: 30, streak: 15, challenge: 20 };
+        let testScores = { easy: null, hard: null };
+
+        function computeRadarScores() {
+            const easy = testScores.easy ?? 50;
+            const hard = testScores.hard ?? 50;
+            const hasEasy = testScores.easy !== null;
+            const hasHard = testScores.hard !== null;
+
+            return {
+                pitch: Math.min(100, Math.round(basePracticeScores.pitch * (hasEasy ? 0.65 : 1) + (hasEasy ? easy * 0.35 : 0))),
+                rhythm: Math.min(100, Math.round(basePracticeScores.rhythm * (hasEasy || hasHard ? 0.55 : 1) + (hasEasy ? easy * 0.2 : 0) + (hasHard ? hard * 0.25 : 0))),
+                reading: Math.min(100, Math.round(basePracticeScores.reading * (hasHard ? 0.65 : 1) + (hasHard ? hard * 0.35 : 0))),
+                streak: basePracticeScores.streak,
+                challenge: Math.min(100, Math.round(basePracticeScores.challenge * (hasEasy || hasHard ? 0.6 : 1) + ((easy + hard) / 2) * (hasEasy || hasHard ? 0.4 : 0)))
+            };
+        }
+
+        function drawRadarChart() {
+            const scores = computeRadarScores();
+            const svg = document.getElementById("radar-chart");
+            if (!svg) return;
+            const cx = 130, cy = 115, r = 78;
+            const labels = [
+                { key: "pitch", text: "音程" },
+                { key: "rhythm", text: "リズム" },
+                { key: "reading", text: "譜読み" },
+                { key: "streak", text: "継続力" },
+                { key: "challenge", text: "挑戦曲" }
+            ];
+            const pointAt = (idx, ratio) => {
+                const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
+                return [cx + Math.cos(ang) * r * ratio, cy + Math.sin(ang) * r * ratio];
+            };
+            let html = "";
+            [0.33, 0.66, 1].forEach(level => {
+                const pts = labels.map((_, i) => pointAt(i, level).join(",")).join(" ");
+                html += `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
+            });
+            labels.forEach((l, i) => {
+                const [x, y] = pointAt(i, 1);
+                const [lx, ly] = pointAt(i, 1.24);
+                html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
+                html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#334155">${l.text}</text>`;
+            });
+            const dataPts = labels.map((l, i) => pointAt(i, Math.max(0.1, Math.min(1, (scores[l.key] || 0) / 100))).join(",")).join(" ");
+            html += `<polygon points="${dataPts}" fill="rgba(79,70,229,0.28)" stroke="#4f46e5" stroke-width="2"/>`;
+            svg.innerHTML = html;
+
+            document.getElementById("easy-test-score").textContent = testScores.easy === null ? "--" : `${testScores.easy}点`;
+            document.getElementById("hard-test-score").textContent = testScores.hard === null ? "--" : `${testScores.hard}点`;
+        }
+        drawRadarChart();
+
+        // --- 2種類の練習スタイル分析テスト ---
+        const ANALYSIS_TESTS = {
+            easy: {
+                key: "easy",
+                label: "簡単テスト（エリーゼ風・同調系）",
+                questions: [
+                    { q: "両手が同じ拍で動くフレーズ（エリーゼ冒頭型）で最も意識すべきことは？", options: ["右手の音量だけ最大にする", "拍の頭を揃えて左右の粒を均等にする", "左手を無視して弾く"], correct: 1 },
+                    { q: "同じ音型（E-D#-E）を繰り返すとき、指番号の選び方は？", options: ["毎回同じ指で叩く", "滑らかに繋がる指使いを固定する", "小指だけで弾く"], correct: 1 },
+                    { q: "テンポが走ってしまうときの対処法は？", options: ["メトロノームを倍速にする", "8分音符単位で拍を数えながらゆっくり練習", "途中で止まらず誤魔化す"], correct: 1 },
+                    { q: "ペダルを使う場合の適切なタイミングは？", options: ["和音が変わる直前に踏み替え", "曲中ずっと踏みっぱなし", "小節の途中で毎回切る"], correct: 0 }
+                ]
+            },
+            hard: {
+                key: "hard",
+                label: "難しめテスト（Summer風・両手独立）",
+                questions: [
+                    { q: "左手がアルペジオ、右手がシンコペーションの曲で最初にやるべき練習は？", options: ["いきなり原曲テンポで通す", "片手ずつ完璧にした後、拍単位で合わせる", "右手の譜読みを後回しにする"], correct: 1 },
+                    { q: "両手がバラバラに動く箇所で、視線の置き方として良いのは？", options: ["跳躍する手の方を優先して瞬時に確認", "ずっと手元を見続けないよう指感覚を作る", "楽譜を閉じて耳コピのみ"], correct: 0 },
+                    { q: "ポリリズム／裏拍のズレを直す練習法は？", options: ["左手を休符にする", "メトロノームを裏拍（2・4拍や8分裏）で鳴らす", "強弱記号を消す"], correct: 1 },
+                    { q: "難所の譜読みを速くするコツは？", options: ["音名より「音程の跳躍幅・和音形」で塊認識する", "1音ずつ五線譜を数え直す", "調号を無視する"], correct: 0 }
+                ]
+            }
+        };
+
+        let activeTest = null;
+        let testIdx = 0;
+        let testCorrect = 0;
+
+        function startAnalysisTest(type) {
+            const def = ANALYSIS_TESTS[type];
+            if (!def) return;
+            activeTest = def;
+            testIdx = 0;
+            testCorrect = 0;
+            document.getElementById("test-stage").classList.add("active");
+            document.getElementById("test-feedback").textContent = "";
+            renderTestQuestion();
+        }
+
+        function renderTestQuestion() {
+            if (!activeTest) return;
+            const qItem = activeTest.questions[testIdx];
+            document.getElementById("test-title").textContent = activeTest.label;
+            document.getElementById("test-progress").textContent = `${testIdx + 1} / ${activeTest.questions.length}`;
+            document.getElementById("test-prompt").textContent = qItem.q;
+
+            const choicesEl = document.getElementById("test-choices");
+            choicesEl.innerHTML = "";
+            qItem.options.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "secondary";
+                btn.style.textAlign = "left";
+                btn.style.fontSize = "0.76rem";
+                btn.textContent = opt;
+                btn.addEventListener("click", () => {
+                    if (i === qItem.correct) {
+                        testCorrect++;
+                        document.getElementById("test-feedback").textContent = "〇 正解！";
+                    } else {
+                        document.getElementById("test-feedback").textContent = "△ もう一息";
+                    }
+                    testIdx++;
+                    if (testIdx < activeTest.questions.length) {
+                        setTimeout(renderTestQuestion, 260);
+                    } else {
+                        const score = Math.round((testCorrect / activeTest.questions.length) * 100);
+                        testScores[activeTest.key] = score;
+                        drawRadarChart();
+                        window.showToast(`${activeTest.label} 完了: ${score}点（5角形に反映）`);
+                        activeTest = null;
+                        document.getElementById("test-stage").classList.remove("active");
+                    }
+                });
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        document.getElementById("start-easy-test-btn").addEventListener("click", () => startAnalysisTest("easy"));
+        document.getElementById("start-hard-test-btn").addEventListener("click", () => startAnalysisTest("hard"));
+        document.getElementById("cancel-test-btn").addEventListener("click", () => {
+            activeTest = null;
+            document.getElementById("test-stage").classList.remove("active");
+        });
+
+        window.recordReadingChallenge = function() {
+            basePracticeScores.reading = Math.min(100, basePracticeScores.reading + 10);
+            basePracticeScores.challenge = Math.min(100, basePracticeScores.challenge + 8);
+            drawRadarChart();
+        };
+
+        window.updateRadarFromPractice = function(accuracyPercent) {
+            basePracticeScores.pitch = Math.round((basePracticeScores.pitch + accuracyPercent) / 2);
+            basePracticeScores.rhythm = Math.min(100, basePracticeScores.rhythm + 10);
+            basePracticeScores.challenge = Math.min(100, basePracticeScores.challenge + 12);
+            drawRadarChart();
+        };
 
         function getTodayKey() {
             const now = new Date();
@@ -1468,7 +1985,7 @@
         }
 
         async function loadPracticeStats() {
-            if (!verifiedUser || !verifiedUser.uid) {
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
                 streakDaysEl.textContent = "0";
                 totalDaysEl.textContent = "0";
                 practiceSaveNoteEl.textContent = "※未ログインのため保存されません（ログインで保存）";
@@ -1480,7 +1997,7 @@
                 const streak = calcStreak(dates);
                 streakDaysEl.textContent = String(streak);
                 totalDaysEl.textContent = String(dates.length);
-                radarScores.streak = Math.min(100, 15 + streak * 12 + dates.length * 4);
+                basePracticeScores.streak = Math.min(100, 15 + streak * 12 + dates.length * 4);
                 drawRadarChart();
                 practiceSaveNoteEl.textContent = `Firestore保存済み（${verifiedUser.displayName} さん）`;
             } catch (err) {
@@ -1490,7 +2007,7 @@
         }
 
         checkinBtn.addEventListener("click", async () => {
-            if (!verifiedUser || !verifiedUser.uid) {
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
                 window.showToast("練習記録の保存にはGoogleログインが必要です", "error");
                 return;
             }
@@ -1522,10 +2039,11 @@
             else div.textContent = content;
             chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
+            return div;
         }
 
         async function upsertUserProfile(user) {
-            if (!user || !user.uid) return;
+            if (!firebaseReady || !user || !user.uid) return;
             try {
                 await setDoc(doc(db, "users", user.uid), {
                     displayName: user.displayName || "名前未設定",
@@ -1539,7 +2057,7 @@
         }
 
         async function saveChatMessage(role, content, isHtml = false) {
-            if (!verifiedUser || !verifiedUser.uid) return;
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) return;
             try {
                 await addDoc(collection(db, "users", verifiedUser.uid, "chats"), {
                     role,
@@ -1554,7 +2072,7 @@
 
         async function loadUserChatHistory() {
             resetChatToWelcome();
-            if (!verifiedUser || !verifiedUser.uid) {
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
                 historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
                 return;
             }
@@ -1585,17 +2103,14 @@
             try {
                 const usersSnap = await getDocs(collection(db, "users"));
                 adminUserList.innerHTML = "";
-
                 if (usersSnap.empty) {
                     adminUserList.innerHTML = `<p style="font-size:0.85rem; color:var(--text-sub);">ユーザーデータがありません。</p>`;
                     return;
                 }
-
                 for (const uDoc of usersSnap.docs) {
                     const uData = uDoc.data();
                     const uid = uDoc.id;
                     const chatsSnap = await getDocs(collection(db, "users", uid, "chats"));
-
                     const row = document.createElement("div");
                     row.className = "admin-user-item";
                     row.innerHTML = `
@@ -1609,7 +2124,6 @@
                             <button type="button" class="danger del-user-chats-btn">履歴削除</button>
                         </div>
                     `;
-
                     row.querySelector(".view-user-chats-btn").addEventListener("click", () => {
                         const previewLines = chatsSnap.docs.map(d => {
                             const m = d.data();
@@ -1618,17 +2132,13 @@
                         });
                         alert(previewLines.length ? previewLines.join("\n\n") : "チャット履歴はありません。");
                     });
-
                     row.querySelector(".del-user-chats-btn").addEventListener("click", async () => {
                         if (!confirm(`${uData.displayName || uid} さんの履歴を削除しますか？`)) return;
                         await deleteUserChats(uid);
-                        if (verifiedUser && verifiedUser.uid === uid) {
-                            await loadUserChatHistory();
-                        }
+                        if (verifiedUser && verifiedUser.uid === uid) await loadUserChatHistory();
                         await renderAdminUserList();
                         window.showToast("ユーザーの履歴を削除しました");
                     });
-
                     adminUserList.appendChild(row);
                 }
             } catch (err) {
@@ -1647,7 +2157,7 @@
 
         clearHistoryBtn.addEventListener("click", async () => {
             resetChatToWelcome();
-            if (!verifiedUser || !verifiedUser.uid) {
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
                 window.showToast("表示をリセットしました");
                 return;
             }
@@ -1662,12 +2172,26 @@
         });
 
         loginBtn.addEventListener("click", async () => {
+            if (!firebaseReady || !auth || !provider) {
+                window.showToast("Firebase認証が初期化されていません", "error");
+                return;
+            }
+            loginBtn.disabled = true;
             try {
                 await signInWithPopup(auth, provider);
                 window.showToast("ログインしました！");
             } catch (error) {
                 console.error("ログインエラー:", error);
-                window.showToast("ログインに失敗しました: " + error.message, "error");
+                const code = error?.code || "";
+                if (code === "auth/popup-blocked") {
+                    window.showToast("ポップアップがブロックされました。ブラウザの許可設定を確認してください。", "error");
+                } else if (code === "auth/unauthorized-domain") {
+                    window.showToast("このドメインはFirebase認証で許可されていません。", "error");
+                } else {
+                    window.showToast("ログインに失敗しました: " + (error.message || code), "error");
+                }
+            } finally {
+                loginBtn.disabled = false;
             }
         });
 
@@ -1676,35 +2200,37 @@
             isAdmin = false;
             adminModal.style.display = "none";
             resetChatToWelcome();
-            await signOut(auth);
+            if (firebaseReady && auth) await signOut(auth);
             window.showToast("ログアウトしました");
         });
 
-        onAuthStateChanged(auth, async (user) => {
-            verifiedUser = getVerifiedGoogleUser(user);
-            isAdmin = verifiedUser ? isAdminUser(verifiedUser) : false;
+        if (firebaseReady && auth) {
+            onAuthStateChanged(auth, async (user) => {
+                verifiedUser = getVerifiedGoogleUser(user);
+                isAdmin = verifiedUser ? isAdminUser(verifiedUser) : false;
 
-            if (verifiedUser) {
-                userInfo.textContent = `${verifiedUser.displayName} さん`;
-                loginBtn.style.display = "none";
-                logoutBtn.style.display = "inline-block";
-                adminBadge.style.display = isAdmin ? "inline-block" : "none";
-                openAdminBtn.style.display = isAdmin ? "inline-block" : "none";
-                await upsertUserProfile(verifiedUser);
-                await loadUserChatHistory();
-                await loadPracticeStats();
-            } else {
-                userInfo.textContent = "未ログイン（テストモード）";
-                loginBtn.style.display = "inline-block";
-                logoutBtn.style.display = "none";
-                adminBadge.style.display = "none";
-                openAdminBtn.style.display = "none";
-                adminModal.style.display = "none";
-                historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
-                resetChatToWelcome();
-                await loadPracticeStats();
-            }
-        });
+                if (verifiedUser) {
+                    userInfo.textContent = `${verifiedUser.displayName} さん`;
+                    loginBtn.style.display = "none";
+                    logoutBtn.style.display = "inline-block";
+                    adminBadge.style.display = isAdmin ? "inline-block" : "none";
+                    openAdminBtn.style.display = isAdmin ? "inline-block" : "none";
+                    await upsertUserProfile(verifiedUser);
+                    await loadUserChatHistory();
+                    await loadPracticeStats();
+                } else {
+                    userInfo.textContent = "未ログイン（テストモード）";
+                    loginBtn.style.display = "inline-block";
+                    logoutBtn.style.display = "none";
+                    adminBadge.style.display = "none";
+                    openAdminBtn.style.display = "none";
+                    adminModal.style.display = "none";
+                    historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
+                    resetChatToWelcome();
+                    await loadPracticeStats();
+                }
+            });
+        }
 
         document.getElementById("chat-form").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1716,10 +2242,7 @@
 
             const userDisplay = text + (file ? ` [${file.name}]` : "");
             appendBubble("user", userDisplay, false);
-
-            if (verifiedUser) {
-                await saveChatMessage("user", userDisplay, false);
-            }
+            const thinkingBubble = appendBubble("assistant", "考え中...", false);
 
             input.value = "";
             fileInput.value = "";
@@ -1731,21 +2254,32 @@
                 formData.append("sessionId", verifiedUser ? verifiedUser.uid : "guest-temp");
                 if (file) formData.append("media", file);
 
-                const res = await fetch("/api/chat", { method: "POST", body: formData });
+                const headers = {};
+                if (verifiedUser && typeof verifiedUser.getIdToken === "function") {
+                    try {
+                        const idToken = await verifiedUser.getIdToken();
+                        if (idToken) headers.Authorization = `Bearer ${idToken}`;
+                    } catch (tokenErr) {
+                        console.warn("IDトークン取得スキップ:", tokenErr);
+                    }
+                }
+
+                const res = await fetch("/api/chat", { method: "POST", headers, body: formData });
                 const data = await res.json();
 
                 if (!res.ok) {
-                    const errMsg = data.error || "サーバーエラーが発生しました。";
-                    appendBubble("assistant", errMsg, false);
+                    thinkingBubble.textContent = data.error || "サーバーエラーが発生しました。";
                 } else {
                     const replyHtml = data.reply || "応答を取得しました。";
-                    appendBubble("assistant", replyHtml, true);
+                    thinkingBubble.innerHTML = replyHtml;
                     if (verifiedUser) {
+                        await saveChatMessage("user", userDisplay, false);
                         await saveChatMessage("assistant", replyHtml, true);
                     }
                 }
             } catch (err) {
-                appendBubble("assistant", "通信エラーが発生しました。サーバー側（/api/chat）の起動状況や実装を確認してください。", false);
+                console.error("チャット通信エラー:", err);
+                thinkingBubble.textContent = "通信エラーが発生しました。サーバー側（/api/chat）の起動状況や実装を確認してください。";
             }
         });
     </script>
