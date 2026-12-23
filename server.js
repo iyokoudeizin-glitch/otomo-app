@@ -152,12 +152,13 @@ app.post('/api/parse-sheet', upload.single('sheet'), async (req, res) => {
 
         const prompt = `この楽譜画像または楽譜ファイルから、演奏順に単音または休符の音符列を抽出してください。
 必ず次のJSON形式のみで出力し、マークダウンのコードブロックや説明文は一切含めないでください:
-{"notes":[{"note":"C4","beats":1},{"note":"D4","beats":1},{"note":"REST","beats":1}]}
+{"tempo":120,"timeSignature":"4/4","notes":[{"note":"C4","beats":1},{"note":"D4","beats":1},{"note":"REST","beats":1}]}
 
 ルール:
 - 音名は英音名＋オクターブ番号（例: C4, C#4, Db4, F#5, Bb3）で表記してください。
 - 休符は "REST" としてください。
-- beats は4分音符を1とした拍数（例: 全音符=4, 2分=2, 4分=1, 8分=0.5, 16分=0.25）にしてください。`;
+- beats は4分音符を1とした拍数（例: 全音符=4, 2分=2, 4分=1, 8分=0.5, 16分=0.25）にしてください。
+- tempo が不明な場合は 120、timeSignature が不明な場合は "4/4" を入れてください。`;
 
         let contents;
         if (isTextLike) {
@@ -214,7 +215,10 @@ app.post('/api/parse-sheet', upload.single('sheet'), async (req, res) => {
             return res.status(422).json({ error: '楽譜から音符を読み取れませんでした。別の画像・ファイルでお試しください。' });
         }
 
-        res.json({ notes });
+        const tempo = Number(parsed.tempo) >= 40 && Number(parsed.tempo) <= 240 ? Math.round(Number(parsed.tempo)) : 120;
+        const timeSignature = typeof parsed.timeSignature === 'string' && parsed.timeSignature.trim() ? parsed.timeSignature.trim() : '4/4';
+
+        res.json({ tempo, timeSignature, notes });
     } catch (error) {
         console.error('Sheet Parse Error:', error);
         res.status(500).json({ error: '楽譜の読み取りに失敗しました。' });
