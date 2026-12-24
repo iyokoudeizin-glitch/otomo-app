@@ -2157,8 +2157,9 @@
         const collectionCountEl = document.getElementById("collection-count");
 
         function updateCoinUi() {
-            coinBalanceEl.textContent = String(userCoins);
-            gachaModalCoinsEl.textContent = String(userCoins);
+            const displayCoins = isAdmin ? "∞" : String(userCoins);
+            coinBalanceEl.textContent = displayCoins;
+            gachaModalCoinsEl.textContent = displayCoins;
         }
 
         function createCharVisualEl(ch, isOwned, className) {
@@ -2232,11 +2233,17 @@
         document.getElementById("close-gacha-footer-btn").addEventListener("click", () => gachaModal.style.display = "none");
 
         document.getElementById("roll-gacha-btn").addEventListener("click", async () => {
-            if (userCoins < GACHA_COST) { window.showToast(`コインが足りません（必要: ${GACHA_COST}コイン）`, "error"); return; }
-            userCoins -= GACHA_COST;
+            if (!isAdmin && userCoins < GACHA_COST) {
+                window.showToast(`コインが足りません（必要: ${GACHA_COST}コイン）`, "error");
+                return;
+            }
+            if (!isAdmin) {
+                userCoins -= GACHA_COST;
+            }
             const picked = rollGachaCharacter();
             userCollection[picked.id] = Number(userCollection[picked.id] || 0) + 1;
-            updateCoinUi(); renderCollection();
+            updateCoinUi();
+            renderCollection();
 
             const resultVisual = document.getElementById("gacha-result-visual");
             resultVisual.innerHTML = "";
@@ -2245,8 +2252,13 @@
             document.getElementById("gacha-result-name").textContent = picked.name;
             document.getElementById("gacha-result-desc").textContent = picked.desc;
 
-            try { await saveRewardState(); window.showToast(`「${picked.name}」をゲットしました！`); }
-            catch (err) { console.error("ガチャ結果保存エラー:", err); window.showToast("結果の保存に失敗しました", "error"); }
+            try {
+                await saveRewardState();
+                window.showToast(`「${picked.name}」をゲットしました！`);
+            } catch (err) {
+                console.error("ガチャ結果保存エラー:", err);
+                window.showToast("結果の保存に失敗しました", "error");
+            }
         });
 
         function getTodayKey() {
