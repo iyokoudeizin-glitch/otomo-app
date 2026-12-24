@@ -107,11 +107,6 @@
             word-break: break-word;
         }
 
-        .message ul, .message ol {
-            padding-left: 1.25rem;
-            margin-top: 0.25rem;
-        }
-
         .message.user {
             background-color: var(--primary-color);
             color: white;
@@ -248,17 +243,6 @@
             grid-template-columns: 1fr 1fr;
             gap: 0.45rem;
         }
-        .test-stage {
-            background: #0f172a;
-            color: #f8fafc;
-            border-radius: 8px;
-            padding: 0.7rem;
-            display: none;
-            flex-direction: column;
-            gap: 0.45rem;
-            font-size: 0.8rem;
-        }
-        .test-stage.active { display: flex; }
         .test-scores-row {
             display: flex;
             justify-content: space-between;
@@ -268,9 +252,9 @@
         }
         .test-meter-bar {
             width: 100%;
-            height: 8px;
+            height: 10px;
             background: #1e293b;
-            border-radius: 4px;
+            border-radius: 5px;
             overflow: hidden;
         }
         .test-meter-fill {
@@ -281,9 +265,10 @@
         }
         .test-staff-svg {
             width: 100%;
-            height: 92px;
+            height: 300px;
             background: #fffdf7;
-            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
             display: block;
         }
 
@@ -304,6 +289,22 @@
             font-size: 1.5rem;
             font-weight: 700;
             color: var(--primary-color);
+            font-family: var(--font-mono);
+        }
+
+        .coin-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 0.65rem 0.9rem;
+        }
+        .coin-num {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #b45309;
             font-family: var(--font-mono);
         }
 
@@ -378,7 +379,7 @@
 
         .scroll-stage {
             position: relative;
-            height: 185px;
+            height: 290px;
             background: #fffdf7;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
@@ -507,21 +508,21 @@
 
         .tuner-info { display: flex; justify-content: space-between; width: 100%; font-size: 0.8rem; color: #94a3b8; font-family: 'Fira Code', monospace; }
 
-        #studio-modal, #admin-modal {
+        #studio-modal, #admin-modal, #test-modal, #gacha-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.65); z-index: 1000; justify-content: center; align-items: center; padding: 1.5rem;
         }
 
         .modal-content {
-            background: white; width: 100%; max-width: 1080px; max-height: 92vh;
+            background: white; width: 100%; max-width: 1140px; max-height: 92vh;
             border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
         }
 
         .modal-header { padding: 1rem 1.75rem; background: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
         .modal-header h2 { font-size: 1.15rem; color: var(--primary-color); }
         .modal-body { padding: 1.25rem 1.75rem; flex: 1; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; }
-        .modal-footer { padding: 1rem 1.75rem; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center; }
+        .modal-footer { padding: 1rem 1.75rem; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; }
 
         .admin-user-item {
             border: 1px solid var(--border-color);
@@ -532,6 +533,89 @@
             align-items: center;
             gap: 0.75rem;
             background: #f8fafc;
+        }
+
+        .gacha-result-box {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .gacha-result-visual {
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+        .gacha-result-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .rarity-badge {
+            display: inline-block;
+            padding: 0.18rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .rarity-common { background: #64748b; }
+        .rarity-uncommon { background: #10b981; }
+        .rarity-rare { background: #3b82f6; }
+        .rarity-epic { background: #8b5cf6; }
+        .rarity-legend { background: #f59e0b; }
+        .rarity-unique { background: #ec4899; }
+        .rarity-secret { background: linear-gradient(90deg, #f43f5e, #a855f7, #3b82f6); }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            gap: 0.65rem;
+            max-height: 310px;
+            overflow-y: auto;
+            padding: 0.25rem;
+        }
+        .char-card {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.65rem 0.5rem;
+            background: #f8fafc;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.78rem;
+        }
+        .char-card.locked {
+            opacity: 0.45;
+            filter: grayscale(1);
+        }
+        .char-card-visual {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .char-card-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .toast {
@@ -591,7 +675,7 @@
 
         <div class="side-panel">
             <div class="card">
-                <div class="card-header">🔥 練習記録（継続ストリーク）</div>
+                <div class="card-header">🔥 練習記録・コイン・ガチャ</div>
                 <div class="card-body">
                     <div class="streak-row">
                         <div>
@@ -604,6 +688,16 @@
                         </div>
                     </div>
                     <button type="button" class="success" id="checkin-btn">今日の練習を記録する</button>
+                    <div class="coin-row">
+                        <div>
+                            <div style="font-size:0.72rem; color:#92400e;">所持コイン</div>
+                            <div class="coin-num">🪙 <span id="coin-balance">0</span></div>
+                        </div>
+                        <div style="font-size:0.72rem; color:#92400e; text-align:right;">
+                            通常 +10<br>連続2倍 +20
+                        </div>
+                    </div>
+                    <button type="button" id="open-gacha-btn">🎁 ガチャ・キャラ図鑑（1回50🪙）</button>
                     <div id="practice-save-note" style="font-size:0.75rem; color:var(--text-sub);">※ログイン時のみFirestoreに保存されます</div>
                 </div>
             </div>
@@ -619,31 +713,11 @@
 
                     <div class="test-panel">
                         <div style="font-size:0.78rem; font-weight:700; color:var(--text-main);">
-                            実技テスト（マイク / MIDIで実際に演奏・ミス数＆リズム判定）
+                            両手実技テスト（大画面モーダル・スタートボタン式）
                         </div>
                         <div class="test-buttons">
-                            <button type="button" class="outline" id="start-easy-test-btn">簡単実技（エリーゼ前半）</button>
-                            <button type="button" class="outline" id="start-hard-test-btn">難しめ実技（Summer長尺）</button>
-                        </div>
-
-                        <div id="test-stage" class="test-stage">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <strong id="test-title" style="color:#38bdf8;">実技テスト</strong>
-                                <span id="test-progress" style="font-family:var(--font-mono); color:#94a3b8;">0 / 0</span>
-                            </div>
-                            <div id="test-prompt" style="line-height:1.4; font-size:0.76rem; color:#cbd5e1;"></div>
-                            <svg id="test-staff-svg" class="test-staff-svg" viewBox="0 0 360 92" aria-label="テスト課題の五線譜"></svg>
-                            <div class="test-meter-bar">
-                                <div id="test-meter-fill" class="test-meter-fill"></div>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.74rem;">
-                                <span id="test-miss-display">ミス: 0</span>
-                                <span id="test-rhythm-display">リズムズレ: --</span>
-                            </div>
-                            <div id="test-feedback" style="font-size:0.75rem; color:#6ee7b7; min-height:1.1rem;"></div>
-                            <div style="display:flex; justify-content:flex-end;">
-                                <button type="button" class="secondary" id="cancel-test-btn" style="padding:0.25rem 0.6rem; font-size:0.72rem;">中止</button>
-                            </div>
+                            <button type="button" class="outline" id="open-easy-test-btn">簡単実技（エリーゼ前半）</button>
+                            <button type="button" class="outline" id="open-hard-test-btn">難しめ実技（Summer長尺）</button>
                         </div>
                     </div>
                 </div>
@@ -670,7 +744,7 @@
                 <div class="card-header">🎼 楽譜読み取り・判定＆MIDI/PDF変換</div>
                 <div class="card-body">
                     <p style="font-size:0.83rem; color:var(--text-sub);">
-                        横スクロール五線譜または上から降るピアノフローで、マイク／MIDI判定・MIDI・PDF出力ができます。
+                        大譜表（両手）横スクロール五線譜または上から降るピアノフローで、マイク／MIDI判定・MIDI・PDF出力ができます。
                     </p>
                     <button type="button" id="open-studio-btn">🚀 練習スタジオを開く</button>
                 </div>
@@ -709,6 +783,38 @@
         </div>
     </div>
 
+    <div id="test-modal">
+        <div class="modal-content" style="max-width: 1120px;">
+            <div class="modal-header">
+                <h2 id="test-modal-title">🎹 両手実技テスト</h2>
+                <button type="button" class="secondary" id="close-test-modal-btn">閉じる</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                    <div id="test-status-text" style="font-weight:700; font-size:0.95rem; color:var(--text-main);">
+                        譜面を確認して「テストスタート」を押してください
+                    </div>
+                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                        <span id="test-progress-badge" style="font-family:var(--font-mono); font-size:0.85rem; color:var(--text-sub);">0 / 0</span>
+                        <button type="button" class="success" id="test-start-btn">▶ テストスタート</button>
+                        <button type="button" class="danger" id="test-stop-btn" style="display:none;">⏹ 停止</button>
+                        <button type="button" id="test-connect-midi-btn">🎹 MIDI接続</button>
+                    </div>
+                </div>
+                <div id="test-midi-status" class="midi-status">MIDIキーボード: 未接続</div>
+                <svg id="test-staff-svg" class="test-staff-svg" viewBox="0 0 1040 300" aria-label="テスト課題の大譜表"></svg>
+                <div class="test-meter-bar">
+                    <div id="test-meter-fill" class="test-meter-fill"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.85rem;">
+                    <span id="test-miss-display">ミス: 0</span>
+                    <span id="test-rhythm-display">リズムズレ: --</span>
+                </div>
+                <div id="test-feedback" style="font-size:0.9rem; font-weight:700; color:#059669; min-height:1.3rem;">待機中</div>
+            </div>
+        </div>
+    </div>
+
     <div id="admin-modal">
         <div class="modal-content" style="max-width: 780px; height: 80vh;">
             <div class="modal-header">
@@ -725,10 +831,43 @@
         </div>
     </div>
 
+    <div id="gacha-modal">
+        <div class="modal-content" style="max-width: 760px;">
+            <div class="modal-header">
+                <h2>🎁 ガチャ ＆ キャラ図鑑</h2>
+                <button type="button" class="secondary" id="close-gacha-btn">閉じる</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                    <div class="coin-num" style="font-size:1.15rem;">🪙 <span id="gacha-modal-coins">0</span> コイン</div>
+                    <button type="button" class="success" id="roll-gacha-btn">ガチャを1回回す（50🪙）</button>
+                </div>
+
+                <div class="gacha-result-box" id="gacha-result-box">
+                    <div class="gacha-result-visual" id="gacha-result-visual">🎵</div>
+                    <div id="gacha-result-rarity"><span class="rarity-badge rarity-common">待機中</span></div>
+                    <div id="gacha-result-name" style="font-weight:700; font-size:1.05rem;">ボタンを押してガチャを引こう！</div>
+                    <div id="gacha-result-desc" style="font-size:0.8rem; color:#94a3b8;">
+                        C:40% / UC:35% / R:10% / E:8% / L:5% / U:1.8% / S:0.2%
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:0.9rem;">📚 ゲットしたキャラ図鑑</strong>
+                    <span id="collection-count" style="font-size:0.8rem; color:var(--text-sub); font-family:var(--font-mono);">0 / 0</span>
+                </div>
+                <div id="collection-grid" class="collection-grid"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="secondary" id="close-gacha-footer-btn">閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <div id="studio-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>🎼 楽譜読み取り・演奏判定＆MIDI/PDF変換スタジオ</h2>
+                <h2>🎼 楽譜読み取り・両手演奏判定＆MIDI/PDF変換スタジオ</h2>
                 <button type="button" class="secondary" id="close-studio-btn">閉じる</button>
             </div>
             <div class="modal-body">
@@ -736,7 +875,7 @@
                     <div style="display:flex; flex-direction:column; gap:0.75rem;">
                         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                             <select id="studio-instrument" style="flex:1;">
-                                <option value="piano">ピアノ</option>
+                                <option value="piano">ピアノ（両手対応）</option>
                                 <option value="guitar">ギター</option>
                                 <option value="bass">ベース</option>
                                 <option value="flute">フルート（C管）</option>
@@ -765,7 +904,7 @@
                         </div>
 
                         <div style="display:flex; gap:0.4rem;">
-                            <input type="text" id="manual-note-input" placeholder="手入力例: C4 D4 E4 F4 REST" style="flex:1; padding:0.45rem 0.65rem; border:1px solid var(--border-color); border-radius:8px; font-size:0.82rem; font-family:var(--font-mono);">
+                            <input type="text" id="manual-note-input" placeholder="手入力例: C4+C3 D4+G2 E4 REST" style="flex:1; padding:0.45rem 0.65rem; border:1px solid var(--border-color); border-radius:8px; font-size:0.82rem; font-family:var(--font-mono);">
                             <button type="button" class="secondary" id="add-manual-notes-btn">セット</button>
                         </div>
                     </div>
@@ -778,7 +917,7 @@
                             </div>
                             <div class="practice-sub-info">
                                 <span id="practice-heard-display">入力: --</span>
-                                <span id="practice-diff-display">リズムズレ: --</span>
+                                <span id="practice-diff-display">ズレ: --</span>
                             </div>
                         </div>
 
@@ -793,14 +932,14 @@
 
                 <div class="mode-switch-row">
                     <strong style="font-size:0.88rem; margin-right:0.35rem;">表示モード:</strong>
-                    <button type="button" class="outline active" id="mode-scroll-btn">🎼 横スクロール五線譜</button>
+                    <button type="button" class="outline active" id="mode-scroll-btn">🎼 大譜表（両手）横スクロール</button>
                     <button type="button" class="outline" id="mode-waterfall-btn">⬇️ ピアノフロー（上から降る）</button>
                     <button type="button" class="secondary" id="toggle-autorun-btn" style="margin-left:auto;">▶ 譜面送り再生</button>
                     <span id="studio-meta" style="font-size:0.78rem; color:var(--text-sub); font-family:var(--font-mono);">BPM: 120 / 拍子: 4/4</span>
                 </div>
 
                 <div id="scroll-stage" class="scroll-stage">
-                    <svg id="scroll-staff-svg" viewBox="0 0 980 185" aria-label="横スクロール五線譜"></svg>
+                    <svg id="scroll-staff-svg" viewBox="0 0 980 290" aria-label="大譜表横スクロール五線譜"></svg>
                 </div>
 
                 <div id="waterfall-stage" class="waterfall-stage">
@@ -942,17 +1081,61 @@
             return oct * 7 + map[semi];
         }
 
-        function renderStaffNotesSvg(svgEl, notes, activeIdx, opts = {}) {
+        function drawSingleNoteOnStaff(x, midi, beats, staffTop, lineGap, anchorStep, isBass, color, svgParts) {
+            if (midi === null) return;
+            const step = midiToDiatonicStep(midi);
+            const y = staffTop + lineGap * 4 - (step - anchorStep) * (lineGap / 2);
+
+            if (!isBass) {
+                if (step <= 0) {
+                    for (let s = 0; s >= step; s -= 2) {
+                        const ly = staffTop + lineGap * 4 - (s - anchorStep) * (lineGap / 2);
+                        svgParts.push(`<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="${color}" stroke-width="1.2"/>`);
+                    }
+                } else if (step >= 12) {
+                    for (let s = 12; s <= step; s += 2) {
+                        const ly = staffTop + lineGap * 4 - (s - anchorStep) * (lineGap / 2);
+                        svgParts.push(`<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="${color}" stroke-width="1.2"/>`);
+                    }
+                }
+            } else {
+                if (step <= -12) {
+                    for (let s = -12; s >= step; s -= 2) {
+                        const ly = staffTop + lineGap * 4 - (s - anchorStep) * (lineGap / 2);
+                        svgParts.push(`<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="${color}" stroke-width="1.2"/>`);
+                    }
+                } else if (step >= 0) {
+                    for (let s = 0; s <= step; s += 2) {
+                        const ly = staffTop + lineGap * 4 - (s - anchorStep) * (lineGap / 2);
+                        svgParts.push(`<line x1="${x - 11}" y1="${ly}" x2="${x + 11}" y2="${ly}" stroke="${color}" stroke-width="1.2"/>`);
+                    }
+                }
+            }
+
+            const hollow = beats >= 2;
+            const rx = Math.max(5.8, lineGap * 0.65);
+            const ry = Math.max(4, lineGap * 0.44);
+            svgParts.push(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})" fill="${hollow ? '#fffdf7' : color}" stroke="${color}" stroke-width="${hollow ? '2' : '1'}"/>`);
+
+            if (beats < 4) {
+                const midStep = isBass ? -6 : 6;
+                const stemUp = step < midStep;
+                const sx = stemUp ? x + rx - 0.7 : x - rx + 0.7;
+                const stemLen = lineGap * 2.8;
+                const sy2 = stemUp ? y - stemLen : y + stemLen;
+                svgParts.push(`<line x1="${sx}" y1="${y}" x2="${sx}" y2="${sy2}" stroke="${color}" stroke-width="1.6"/>`);
+            }
+        }
+
+        function renderGrandStaffSvg(svgEl, notes, activeIdx, opts = {}) {
             if (!svgEl) return;
             const width = opts.width || 980;
-            const height = opts.height || 185;
+            const height = opts.height || 290;
             const hitX = opts.hitX || 115;
-            const pxPerBeat = opts.pxPerBeat || 96;
-            const staffTop = opts.staffTop || 52;
-            const lineGap = opts.lineGap || 13;
-            const clefX = opts.clefX || 24;
-            const clefSize = opts.clefSize || 64;
-            const e4Step = 2;
+            const pxPerBeat = opts.pxPerBeat || 92;
+            const trebleTop = opts.trebleTop || 48;
+            const bassTop = opts.bassTop || 182;
+            const lineGap = opts.lineGap || 12;
 
             let cursorBeat = 0;
             let currentBeat = 0;
@@ -965,18 +1148,22 @@
             });
 
             const shiftX = hitX - currentBeat * pxPerBeat;
-            let svg = '';
+            const svg = [];
 
             for (let l = 0; l < 5; l++) {
-                const y = staffTop + l * lineGap;
-                svg += `<line x1="0" y1="${y}" x2="${width}" y2="${y}" stroke="#475569" stroke-width="1.2"/>`;
+                const ty = trebleTop + l * lineGap;
+                const by = bassTop + l * lineGap;
+                svg.push(`<line x1="0" y1="${ty}" x2="${width}" y2="${ty}" stroke="#475569" stroke-width="1.2"/>`);
+                svg.push(`<line x1="0" y1="${by}" x2="${width}" y2="${by}" stroke="#475569" stroke-width="1.2"/>`);
             }
 
-            svg += `<text x="${clefX}" y="${staffTop + lineGap * 4.4}" font-size="${clefSize}" font-family="'Noto Music', serif" fill="#1e293b">𝄞</text>`;
-            svg += `<line x1="${hitX}" y1="10" x2="${hitX}" y2="${height - 10}" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>`;
+            svg.push(`<line x1="22" y1="${trebleTop}" x2="22" y2="${bassTop + lineGap * 4}" stroke="#1e293b" stroke-width="2.4"/>`);
+            svg.push(`<text x="28" y="${trebleTop + lineGap * 4.35}" font-size="${lineGap * 4.6}" font-family="'Noto Music', serif" fill="#1e293b">𝄞</text>`);
+            svg.push(`<text x="30" y="${bassTop + lineGap * 3.35}" font-size="${lineGap * 3.4}" font-family="'Noto Music', serif" fill="#1e293b">𝄢</text>`);
+            svg.push(`<line x1="${hitX}" y1="12" x2="${hitX}" y2="${height - 12}" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>`);
 
             coords.forEach(({ item, idx, beats, startBeat }) => {
-                const x = shiftX + startBeat * pxPerBeat + 22;
+                const x = shiftX + startBeat * pxPerBeat + 24;
                 if (x < -50 || x > width + 50) return;
 
                 const isCurrent = idx === activeIdx;
@@ -984,50 +1171,16 @@
                 const color = isCurrent ? '#4f46e5' : isPassed ? '#059669' : '#0f172a';
 
                 if (isCurrent) {
-                    svg += `<rect x="${x - 14}" y="14" width="${Math.max(28, beats * pxPerBeat - 8)}" height="${height - 28}" rx="8" fill="rgba(79,70,229,0.12)"/>`;
+                    svg.push(`<rect x="${x - 15}" y="18" width="${Math.max(30, beats * pxPerBeat - 8)}" height="${height - 36}" rx="8" fill="rgba(79,70,229,0.11)"/>`);
                 }
 
-                const midi = writtenNoteToMidi(item.note);
-                if (midi === null) {
-                    const restGlyph = beats >= 2 ? '𝄾' : '𝄽';
-                    svg += `<text x="${x}" y="${staffTop + lineGap * 2.4}" font-size="${lineGap * 2.5}" font-family="'Noto Music', serif" fill="${color}">${restGlyph}</text>`;
-                    return;
-                }
-
-                const step = midiToDiatonicStep(midi);
-                const y = staffTop + lineGap * 4 - (step - e4Step) * (lineGap / 2);
-
-                if (step <= 0) {
-                    for (let s = 0; s >= step; s -= 2) {
-                        const ly = staffTop + lineGap * 4 - (s - e4Step) * (lineGap / 2);
-                        svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="${color}" stroke-width="1.3"/>`;
-                    }
-                } else if (step >= 12) {
-                    for (let s = 12; s <= step; s += 2) {
-                        const ly = staffTop + lineGap * 4 - (s - e4Step) * (lineGap / 2);
-                        svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="${color}" stroke-width="1.3"/>`;
-                    }
-                }
-
-                const hollow = beats >= 2;
-                const rx = Math.max(6, lineGap * 0.72);
-                const ry = Math.max(4.2, lineGap * 0.48);
-                svg += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})" fill="${hollow ? '#fffdf7' : color}" stroke="${color}" stroke-width="${hollow ? '2.2' : '1'}"/>`;
-
-                if (beats < 4) {
-                    const stemUp = step < 6;
-                    const sx = stemUp ? x + rx - 0.8 : x - rx + 0.8;
-                    const stemLen = lineGap * 3.1;
-                    const sy2 = stemUp ? y - stemLen : y + stemLen;
-                    svg += `<line x1="${sx}" y1="${y}" x2="${sx}" y2="${sy2}" stroke="${color}" stroke-width="1.8"/>`;
-                    if (beats < 1) {
-                        const flagY = stemUp ? sy2 + lineGap * 0.9 : sy2 - lineGap * 0.9;
-                        svg += `<path d="M ${sx} ${sy2} Q ${sx + 10} ${flagY} ${sx + 2} ${flagY + (stemUp ? 8 : -8)}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
-                    }
-                }
+                const rhMidi = writtenNoteToMidi(item.note);
+                const lhMidi = item.lh ? writtenNoteToMidi(item.lh) : null;
+                drawSingleNoteOnStaff(x, rhMidi, beats, trebleTop, lineGap, 2, false, color, svg);
+                drawSingleNoteOnStaff(x, lhMidi, beats, bassTop, lineGap, -10, true, isCurrent ? '#0284c7' : color, svg);
             });
 
-            svgEl.innerHTML = svg;
+            svgEl.innerHTML = svg.join('');
         }
 
         const studioModal = document.getElementById('studio-modal');
@@ -1058,15 +1211,15 @@
         let studioTimeSig = '4/4';
         let studioViewMode = 'scroll';
         let practiceNotes = [
-            { note: 'E5', beats: 0.5 }, { note: 'D#5', beats: 0.5 },
-            { note: 'E5', beats: 0.5 }, { note: 'D#5', beats: 0.5 },
-            { note: 'E5', beats: 0.5 }, { note: 'B4', beats: 0.5 },
-            { note: 'D5', beats: 0.5 }, { note: 'C5', beats: 0.5 },
-            { note: 'A4', beats: 1.5 }, { note: 'C4', beats: 0.5 },
-            { note: 'E4', beats: 0.5 }, { note: 'A4', beats: 0.5 },
-            { note: 'B4', beats: 1.5 }, { note: 'E4', beats: 0.5 },
-            { note: 'G#4', beats: 0.5 }, { note: 'B4', beats: 0.5 },
-            { note: 'C5', beats: 1.5 }
+            { note: 'E5', lh: null, beats: 0.5 }, { note: 'D#5', lh: null, beats: 0.5 },
+            { note: 'E5', lh: null, beats: 0.5 }, { note: 'D#5', lh: null, beats: 0.5 },
+            { note: 'E5', lh: null, beats: 0.5 }, { note: 'B4', lh: null, beats: 0.5 },
+            { note: 'D5', lh: null, beats: 0.5 }, { note: 'C5', lh: null, beats: 0.5 },
+            { note: 'A4', lh: 'A2', beats: 1.5 }, { note: 'C4', lh: 'E3', beats: 0.5 },
+            { note: 'E4', lh: 'A3', beats: 0.5 }, { note: 'A4', lh: null, beats: 0.5 },
+            { note: 'B4', lh: 'E2', beats: 1.5 }, { note: 'E4', lh: 'E3', beats: 0.5 },
+            { note: 'G#4', lh: 'G#3', beats: 0.5 }, { note: 'B4', lh: null, beats: 0.5 },
+            { note: 'C5', lh: 'A2', beats: 1.5 }
         ];
         let currentNoteIdx = 0;
         let matchHoldFrames = 0;
@@ -1105,18 +1258,12 @@
         modeWaterfallBtn.addEventListener('click', () => setStudioViewMode('waterfall'));
 
         function stopAutorun() {
-            if (autorunTimer) {
-                clearInterval(autorunTimer);
-                autorunTimer = null;
-            }
+            if (autorunTimer) { clearInterval(autorunTimer); autorunTimer = null; }
             toggleAutorunBtn.textContent = "▶ 譜面送り再生";
         }
 
         toggleAutorunBtn.addEventListener('click', () => {
-            if (autorunTimer) {
-                stopAutorun();
-                return;
-            }
+            if (autorunTimer) { stopAutorun(); return; }
             if (!practiceNotes.length) return;
             toggleAutorunBtn.textContent = "⏹ 譜面送り停止";
             const stepMs = Math.max(220, (60 / Math.max(40, studioBpm)) * 1000);
@@ -1148,7 +1295,7 @@
         document.getElementById('close-studio-footer-btn').addEventListener('click', closeStudio);
 
         window.setStudioNotes = function(notes, tempo = 120, timeSignature = '4/4') {
-            practiceNotes = notes.map(n => ({ note: n.note, beats: Number(n.beats) || 1 }));
+            practiceNotes = notes.map(n => ({ note: n.note, lh: n.lh || null, beats: Number(n.beats) || 1 }));
             studioBpm = tempo;
             studioTimeSig = timeSignature;
             currentNoteIdx = 0;
@@ -1157,35 +1304,31 @@
             renderPracticeSequence();
         };
 
-        function getTargetSoundingMidi() {
+        function getTargetSoundingMidis() {
             const item = practiceNotes[currentNoteIdx];
-            if (!item) return null;
-            const writtenMidi = writtenNoteToMidi(item.note);
-            if (writtenMidi === null) return null;
+            if (!item) return { rh: null, lh: null };
+            const rhMidi = writtenNoteToMidi(item.note);
+            const lhMidi = item.lh ? writtenNoteToMidi(item.lh) : null;
             const inst = studioInstrumentEl.value;
-            if (inst === 'trumpet' || inst === 'clarinet') return writtenMidi - 2;
-            if (inst === 'alto_sax') return writtenMidi - 9;
-            return writtenMidi;
+            const shift = inst === 'trumpet' || inst === 'clarinet' ? -2 : inst === 'alto_sax' ? -9 : 0;
+            return {
+                rh: rhMidi !== null ? rhMidi + shift : null,
+                lh: lhMidi !== null ? lhMidi + shift : null
+            };
         }
 
         function updateTargetHeader() {
             studioMetaEl.textContent = `BPM: ${studioBpm} / 拍子: ${studioTimeSig} / 音数: ${practiceNotes.length}`;
             const item = practiceNotes[currentNoteIdx];
-            if (!item) {
-                practiceTargetDisplayEl.textContent = "♪ --";
-                return;
-            }
-            if (String(item.note).toUpperCase() === 'REST') {
-                practiceTargetDisplayEl.textContent = "𝄽 休符";
-                return;
-            }
+            if (!item) { practiceTargetDisplayEl.textContent = "♪ --"; return; }
             const beats = Number(item.beats) || 1;
-            practiceTargetDisplayEl.textContent = `♪ ${currentNoteIdx + 1}/${practiceNotes.length}（${beats}拍）`;
+            const handLabel = item.lh ? "両手" : "右手";
+            practiceTargetDisplayEl.textContent = `♪ ${currentNoteIdx + 1}/${practiceNotes.length}（${handLabel}・${beats}拍）`;
         }
 
         function renderScrollStaff() {
-            renderStaffNotesSvg(scrollStaffSvg, practiceNotes, currentNoteIdx, {
-                width: 980, height: 185, hitX: 115, pxPerBeat: 96, staffTop: 52, lineGap: 13
+            renderGrandStaffSvg(scrollStaffSvg, practiceNotes, currentNoteIdx, {
+                width: 980, height: 290, hitX: 115, pxPerBeat: 92, trebleTop: 48, bassTop: 182, lineGap: 12
             });
         }
 
@@ -1197,10 +1340,7 @@
         });
 
         function stopWaterfallLoop() {
-            if (waterfallRafId) {
-                cancelAnimationFrame(waterfallRafId);
-                waterfallRafId = null;
-            }
+            if (waterfallRafId) { cancelAnimationFrame(waterfallRafId); waterfallRafId = null; }
         }
 
         function startWaterfallLoop() {
@@ -1210,15 +1350,10 @@
                 if (studioViewMode !== 'waterfall' || studioModal.style.display !== 'flex') return;
                 const dt = Math.min(0.05, (ts - lastWaterfallTs) / 1000);
                 lastWaterfallTs = ts;
-
                 const targetBeat = practiceNotes.slice(0, currentNoteIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
                 const speedBeatsPerSec = Math.max(0.8, studioBpm / 60);
-                if (autorunTimer || practiceIsRunning) {
-                    waterfallScrollBeats += dt * speedBeatsPerSec;
-                } else {
-                    waterfallScrollBeats += (targetBeat - waterfallScrollBeats) * Math.min(1, dt * 8);
-                }
-
+                if (autorunTimer || practiceIsRunning) waterfallScrollBeats += dt * speedBeatsPerSec;
+                else waterfallScrollBeats += (targetBeat - waterfallScrollBeats) * Math.min(1, dt * 8);
                 renderWaterfallCanvas();
                 waterfallRafId = requestAnimationFrame(draw);
             };
@@ -1227,58 +1362,42 @@
 
         function renderWaterfallCanvas() {
             const ctx = waterfallCanvas.getContext('2d');
-            const w = waterfallCanvas.width;
-            const h = waterfallCanvas.height;
-            const keyHeight = 58;
-            const hitY = h - keyHeight;
-            const pxPerBeat = 82;
-
+            const w = waterfallCanvas.width, h = waterfallCanvas.height;
+            const keyHeight = 58, hitY = h - keyHeight, pxPerBeat = 82;
             ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = '#090d16';
             ctx.fillRect(0, 0, w, h);
 
-            const minMidi = 48;
-            const maxMidi = 84;
-            const laneCount = maxMidi - minMidi + 1;
-            const laneW = w / laneCount;
-
+            const minMidi = 36, maxMidi = 84;
+            const laneW = w / (maxMidi - minMidi + 1);
             for (let m = minMidi; m <= maxMidi; m++) {
-                const i = m - minMidi;
-                const x = i * laneW;
-                const semi = m % 12;
-                const isBlack = [1, 3, 6, 8, 10].includes(semi);
+                const i = m - minMidi, x = i * laneW;
+                const isBlack = [1, 3, 6, 8, 10].includes(m % 12);
                 ctx.fillStyle = isBlack ? 'rgba(30,41,59,0.55)' : 'rgba(15,23,42,0.4)';
                 ctx.fillRect(x, 0, laneW, hitY);
-
                 ctx.fillStyle = isBlack ? '#1e293b' : '#f8fafc';
                 ctx.fillRect(x + 1, hitY, Math.max(1, laneW - 2), keyHeight);
-                ctx.strokeStyle = '#0f172a';
-                ctx.strokeRect(x, hitY, laneW, keyHeight);
             }
-
             ctx.fillStyle = '#38bdf8';
             ctx.fillRect(0, hitY - 3, w, 3);
 
             let beatCursor = 0;
             practiceNotes.forEach((item, idx) => {
                 const beats = Number(item.beats) || 1;
-                const midi = writtenNoteToMidi(item.note);
                 const noteHeight = Math.max(16, beats * pxPerBeat - 4);
                 const bottomY = hitY - (beatCursor - waterfallScrollBeats) * pxPerBeat;
                 const topY = bottomY - noteHeight;
-
-                if (midi !== null && bottomY > 0 && topY < hitY) {
-                    const clampedMidi = Math.max(minMidi, Math.min(maxMidi, midi));
-                    const x = (clampedMidi - minMidi) * laneW + 2;
-                    const bw = Math.max(10, laneW - 4);
-
-                    if (idx === currentNoteIdx) ctx.fillStyle = '#6366f1';
-                    else if (idx < currentNoteIdx) ctx.fillStyle = '#10b981';
-                    else ctx.fillStyle = '#38bdf8';
-
-                    ctx.beginPath();
-                    ctx.roundRect(x, topY, bw, noteHeight, 5);
-                    ctx.fill();
+                if (bottomY > 0 && topY < hitY) {
+                    [writtenNoteToMidi(item.note), item.lh ? writtenNoteToMidi(item.lh) : null].forEach((midi, handIdx) => {
+                        if (midi === null) return;
+                        const clampedMidi = Math.max(minMidi, Math.min(maxMidi, midi));
+                        const x = (clampedMidi - minMidi) * laneW + 2;
+                        const bw = Math.max(10, laneW - 4);
+                        ctx.fillStyle = idx === currentNoteIdx ? (handIdx === 0 ? '#6366f1' : '#0ea5e9') : idx < currentNoteIdx ? '#10b981' : '#38bdf8';
+                        ctx.beginPath();
+                        ctx.roundRect(x, topY, bw, noteHeight, 5);
+                        ctx.fill();
+                    });
                 }
                 beatCursor += beats;
             });
@@ -1288,15 +1407,12 @@
             noteSequenceEl.innerHTML = '';
             if (!practiceNotes.length) {
                 noteSequenceEl.innerHTML = `<span style="font-size:0.8rem; color:var(--text-sub);">音符がありません</span>`;
-                updateTargetHeader();
-                renderScrollStaff();
-                renderWaterfallCanvas();
+                updateTargetHeader(); renderScrollStaff(); renderWaterfallCanvas();
                 return;
             }
             practiceNotes.forEach((item, idx) => {
                 const wrap = document.createElement('div');
                 wrap.className = 'note-chip-wrap' + (idx === currentNoteIdx ? ' current' : idx < currentNoteIdx ? ' passed' : '');
-
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'note-chip-btn';
@@ -1307,7 +1423,6 @@
                     matchHoldFrames = 0;
                     renderPracticeSequence();
                 });
-
                 const del = document.createElement('button');
                 del.type = 'button';
                 del.className = 'note-chip-del';
@@ -1318,21 +1433,13 @@
                     if (currentNoteIdx >= practiceNotes.length) currentNoteIdx = Math.max(0, practiceNotes.length - 1);
                     renderPracticeSequence();
                 });
-
-                wrap.appendChild(btn);
-                wrap.appendChild(del);
+                wrap.appendChild(btn); wrap.appendChild(del);
                 noteSequenceEl.appendChild(wrap);
             });
-            updateTargetHeader();
-            renderScrollStaff();
-            renderWaterfallCanvas();
+            updateTargetHeader(); renderScrollStaff(); renderWaterfallCanvas();
         }
 
-        studioInstrumentEl.addEventListener('change', () => {
-            matchHoldFrames = 0;
-            updateTargetHeader();
-        });
-
+        studioInstrumentEl.addEventListener('change', () => { matchHoldFrames = 0; updateTargetHeader(); });
         sheetFileInputEl.addEventListener('change', (e) => {
             const f = e.target.files[0];
             sheetFileNameEl.textContent = f ? f.name : "ファイル未選択";
@@ -1340,10 +1447,7 @@
 
         parseSheetBtn.addEventListener('click', async () => {
             const file = sheetFileInputEl.files[0];
-            if (!file) {
-                showToast("先に楽譜の画像またはファイルを選択してください", "error");
-                return;
-            }
+            if (!file) { showToast("先に楽譜の画像またはファイルを選択してください", "error"); return; }
             parseSheetBtn.disabled = true;
             parseSheetBtn.textContent = "読み取り中...";
             try {
@@ -1351,13 +1455,9 @@
                 fd.append("sheet", file);
                 const res = await fetch("/api/parse-sheet", { method: "POST", body: fd });
                 const data = await res.json();
-                if (!res.ok || !Array.isArray(data.notes) || !data.notes.length) {
-                    throw new Error(data.error || "音符を抽出できませんでした");
-                }
+                if (!res.ok || !Array.isArray(data.notes) || !data.notes.length) throw new Error(data.error || "音符を抽出できませんでした");
                 window.setStudioNotes(data.notes, data.tempo || 120, data.timeSignature || "4/4");
-                if (typeof window.recordReadingChallenge === "function") {
-                    window.recordReadingChallenge();
-                }
+                if (typeof window.recordReadingChallenge === "function") window.recordReadingChallenge();
                 showToast(`楽譜から ${practiceNotes.length} 個の音符を読み取りました！`);
             } catch (err) {
                 showToast(err.message || "楽譜の読み取りに失敗しました", "error");
@@ -1369,24 +1469,24 @@
 
         addManualNotesBtn.addEventListener('click', () => {
             const tokens = manualNoteInputEl.value.split(/[\s,、]+/).map(s => s.trim()).filter(Boolean);
-            const valid = tokens.filter(t => t.toUpperCase() === 'REST' || writtenNoteToMidi(t) !== null);
-            if (!valid.length) {
-                showToast("例: C4 D4 E4 F4 REST の形式で入力してください", "error");
-                return;
-            }
-            window.setStudioNotes(valid.map(t => ({ note: t, beats: 1 })), studioBpm, studioTimeSig);
+            const parsed = [];
+            tokens.forEach(tok => {
+                const parts = tok.split('+');
+                const rh = parts[0], lh = parts[1] || null;
+                if (rh.toUpperCase() === 'REST' || writtenNoteToMidi(rh) !== null) {
+                    parsed.push({ note: rh, lh: (lh && writtenNoteToMidi(lh) !== null) ? lh : null, beats: 1 });
+                }
+            });
+            if (!parsed.length) { showToast("例: C4+C3 D4+G2 E4 REST の形式で入力してください", "error"); return; }
+            window.setStudioNotes(parsed, studioBpm, studioTimeSig);
             showToast(`${practiceNotes.length} 個の音符をセットしました`);
         });
 
         practiceResetBtn.addEventListener('click', () => {
             stopAutorun();
-            currentNoteIdx = 0;
-            waterfallScrollBeats = 0;
-            matchHoldFrames = 0;
-            practiceVerdictEl.textContent = "待機中";
-            practiceVerdictEl.className = "practice-verdict";
-            practiceHeardDisplayEl.textContent = "入力: --";
-            practiceDiffDisplayEl.textContent = "リズムズレ: --";
+            currentNoteIdx = 0; waterfallScrollBeats = 0; matchHoldFrames = 0;
+            practiceVerdictEl.textContent = "待機中"; practiceVerdictEl.className = "practice-verdict";
+            practiceHeardDisplayEl.textContent = "入力: --"; practiceDiffDisplayEl.textContent = "ズレ: --";
             renderPracticeSequence();
         });
 
@@ -1396,10 +1496,7 @@
         });
 
         async function startPracticeMic() {
-            if (!practiceNotes.length) {
-                showToast("先に音符をセットしてください", "error");
-                return;
-            }
+            if (!practiceNotes.length) { showToast("先に音符をセットしてください", "error"); return; }
             try {
                 practiceMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 const ctx = getAudioContext();
@@ -1407,11 +1504,9 @@
                 practiceAnalyser = ctx.createAnalyser();
                 practiceAnalyser.fftSize = 2048;
                 source.connect(practiceAnalyser);
-                practiceIsRunning = true;
-                matchHoldFrames = 0;
+                practiceIsRunning = true; matchHoldFrames = 0;
                 practiceMicBtn.textContent = "⏹ 判定を停止";
-                practiceMicBtn.classList.remove('success');
-                practiceMicBtn.classList.add('danger');
+                practiceMicBtn.classList.remove('success'); practiceMicBtn.classList.add('danger');
                 evaluateRealtimePractice();
             } catch (err) {
                 showToast("マイクへのアクセスを許可してください", "error");
@@ -1421,13 +1516,9 @@
         function stopPracticeMic() {
             practiceIsRunning = false;
             if (practiceRafId) cancelAnimationFrame(practiceRafId);
-            if (practiceMicStream) {
-                practiceMicStream.getTracks().forEach(t => t.stop());
-                practiceMicStream = null;
-            }
+            if (practiceMicStream) { practiceMicStream.getTracks().forEach(t => t.stop()); practiceMicStream = null; }
             practiceMicBtn.textContent = "🎤 マイク判定スタート";
-            practiceMicBtn.classList.remove('danger');
-            practiceMicBtn.classList.add('success');
+            practiceMicBtn.classList.remove('danger'); practiceMicBtn.classList.add('success');
         }
 
         function evaluateRealtimePractice() {
@@ -1435,38 +1526,34 @@
             const buf = new Float32Array(practiceAnalyser.fftSize);
             practiceAnalyser.getFloatTimeDomainData(buf);
             const freq = autoCorrelate(buf, getAudioContext().sampleRate);
-            const targetMidi = getTargetSoundingMidi();
+            const targets = getTargetSoundingMidis();
             const tolerance = parseInt(studioStrictnessEl.value, 10) || 35;
 
             if (freq > 40 && freq < 1800) {
                 const exactMidiFloat = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
-                const nearestMidi = Math.round(exactMidiFloat);
                 if (typeof window.__onExternalNoteInput === "function") {
-                    window.__onExternalNoteInput(nearestMidi, exactMidiFloat, performance.now());
+                    window.__onExternalNoteInput(Math.round(exactMidiFloat), exactMidiFloat, performance.now());
                 }
-
-                if (targetMidi !== null) {
-                    const diffCents = Math.round((exactMidiFloat - targetMidi) * 100);
+                const candidates = [targets.rh, targets.lh].filter(v => v !== null);
+                if (candidates.length) {
+                    const bestDiff = candidates.reduce((best, t) => {
+                        const d = Math.round((exactMidiFloat - t) * 100);
+                        return Math.abs(d) < Math.abs(best) ? d : best;
+                    }, 9999);
                     totalAttempts++;
                     practiceHeardDisplayEl.textContent = `入力: ${freq.toFixed(1)}Hz`;
-                    practiceDiffDisplayEl.textContent = `音程ズレ: ${diffCents >= 0 ? '+' : ''}${diffCents} cent`;
-
-                    if (Math.abs(diffCents) <= tolerance) {
-                        hitCount++;
-                        matchHoldFrames++;
-                        practiceVerdictEl.textContent = "〇 ぴったり！";
-                        practiceVerdictEl.className = "practice-verdict ok";
+                    practiceDiffDisplayEl.textContent = `音程ズレ: ${bestDiff >= 0 ? '+' : ''}${bestDiff} cent`;
+                    if (Math.abs(bestDiff) <= tolerance) {
+                        hitCount++; matchHoldFrames++;
+                        practiceVerdictEl.textContent = "〇 ぴったり！"; practiceVerdictEl.className = "practice-verdict ok";
                         if (matchHoldFrames >= 5) {
                             matchHoldFrames = 0;
-                            if (currentNoteIdx < practiceNotes.length - 1) {
-                                currentNoteIdx++;
-                                renderPracticeSequence();
-                            } else {
+                            if (currentNoteIdx < practiceNotes.length - 1) { currentNoteIdx++; renderPracticeSequence(); }
+                            else {
                                 practiceVerdictEl.textContent = "🎉 達成！";
                                 stopPracticeMic();
                                 if (typeof window.updateRadarFromPractice === "function") {
-                                    const acc = Math.round((hitCount / Math.max(1, totalAttempts)) * 100);
-                                    window.updateRadarFromPractice(acc);
+                                    window.updateRadarFromPractice(Math.round((hitCount / Math.max(1, totalAttempts)) * 100));
                                 }
                                 showToast("楽譜の最後まで演奏できました！");
                                 return;
@@ -1474,7 +1561,7 @@
                         }
                     } else {
                         matchHoldFrames = 0;
-                        practiceVerdictEl.textContent = diffCents > tolerance ? "△ 高い" : "▽ 低い";
+                        practiceVerdictEl.textContent = bestDiff > tolerance ? "△ 高い" : "▽ 低い";
                         practiceVerdictEl.className = "practice-verdict off";
                     }
                 }
@@ -1485,53 +1572,36 @@
         function writeVarLen(value) {
             let buffer = value & 0x7f;
             const bytes = [];
-            while ((value >>= 7) > 0) {
-                buffer <<= 8;
-                buffer |= (value & 0x7f) | 0x80;
-            }
-            while (true) {
-                bytes.push(buffer & 0xff);
-                if (buffer & 0x80) buffer >>= 8;
-                else break;
-            }
+            while ((value >>= 7) > 0) { buffer <<= 8; buffer |= (value & 0x7f) | 0x80; }
+            while (true) { bytes.push(buffer & 0xff); if (buffer & 0x80) buffer >>= 8; else break; }
             return bytes;
         }
 
         function downloadMidiFromNotes(notes, bpmVal = 120) {
             const ticksPerBeat = 480;
             const tempoUs = Math.round(60000000 / Math.max(40, Math.min(240, bpmVal)));
-            const track = [
-                0x00, 0xff, 0x51, 0x03, (tempoUs >> 16) & 0xff, (tempoUs >> 8) & 0xff, tempoUs & 0xff
-            ];
+            const track = [0x00, 0xff, 0x51, 0x03, (tempoUs >> 16) & 0xff, (tempoUs >> 8) & 0xff, tempoUs & 0xff];
             let restTicks = 0;
             notes.forEach(item => {
                 const durTicks = Math.max(1, Math.round((Number(item.beats) || 1) * ticksPerBeat));
-                const midi = writtenNoteToMidi(item.note);
-                if (midi === null) {
-                    restTicks += durTicks;
-                    return;
-                }
-                track.push(...writeVarLen(restTicks), 0x90, midi & 0x7f, 0x64);
-                track.push(...writeVarLen(durTicks), 0x80, midi & 0x7f, 0x00);
+                const rh = writtenNoteToMidi(item.note);
+                const lh = item.lh ? writtenNoteToMidi(item.lh) : null;
+                if (rh === null && lh === null) { restTicks += durTicks; return; }
+                if (rh !== null) track.push(...writeVarLen(restTicks), 0x90, rh & 0x7f, 0x64);
+                if (lh !== null) track.push(...writeVarLen(rh !== null ? 0 : restTicks), 0x90, lh & 0x7f, 0x58);
+                if (rh !== null) track.push(...writeVarLen(durTicks), 0x80, rh & 0x7f, 0x00);
+                if (lh !== null) track.push(...writeVarLen(rh !== null ? 0 : durTicks), 0x80, lh & 0x7f, 0x00);
                 restTicks = 0;
             });
             track.push(0x00, 0xff, 0x2f, 0x00);
 
-            const header = [
-                0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06,
-                0x00, 0x00, 0x00, 0x01, (ticksPerBeat >> 8) & 0xff, ticksPerBeat & 0xff
-            ];
+            const header = [0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x01, (ticksPerBeat >> 8) & 0xff, ticksPerBeat & 0xff];
             const len = track.length;
-            const trkHeader = [
-                0x4d, 0x54, 0x72, 0x6b,
-                (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff
-            ];
+            const trkHeader = [0x4d, 0x54, 0x72, 0x6b, (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
             const blob = new Blob([new Uint8Array([...header, ...trkHeader, ...track])], { type: "audio/midi" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = url;
-            a.download = "otomo-sheet.mid";
-            a.click();
+            a.href = url; a.download = "otomo-sheet.mid"; a.click();
             URL.revokeObjectURL(url);
         }
 
@@ -1544,28 +1614,31 @@
         document.getElementById('export-pdf-btn').addEventListener('click', () => {
             if (!practiceNotes.length) return showToast("音符がありません", "error");
             document.getElementById('pdf-meta-text').textContent = `楽器: ${studioInstrumentEl.value} / テンポ: ${studioBpm} BPM / 拍子: ${studioTimeSig} / 音数: ${practiceNotes.length}`;
-            document.getElementById('pdf-notes-text').textContent = practiceNotes.map(n => `${n.note}(${n.beats})`).join("  ");
+            document.getElementById('pdf-notes-text').textContent = practiceNotes.map(n => `${n.note}${n.lh ? '+' + n.lh : ''}(${n.beats})`).join("  ");
             const printArea = document.getElementById('pdf-print-area');
             printArea.style.display = 'block';
             window.print();
             printArea.style.display = 'none';
         });
 
-        async function connectMidiKeyboard() {
-            const statusEl = document.getElementById("midi-status");
+        async function connectMidiKeyboard(statusTargetId = "midi-status") {
+            const statusEl = document.getElementById(statusTargetId);
             if (!navigator.requestMIDIAccess) {
-                statusEl.textContent = "このブラウザはWeb MIDI非対応です（Chrome/Edge推奨）";
+                if (statusEl) statusEl.textContent = "このブラウザはWeb MIDI非対応です（Chrome/Edge推奨）";
                 return;
             }
             try {
                 const midiAccess = await navigator.requestMIDIAccess();
                 const inputs = Array.from(midiAccess.inputs.values());
                 if (!inputs.length) {
-                    statusEl.textContent = "MIDIキーボードが見つかりませんでした";
+                    if (statusEl) statusEl.textContent = "MIDIキーボードが見つかりませんでした";
                     return;
                 }
-                statusEl.textContent = `MIDI接続中: ${inputs[0].name || "MIDIデバイス"}`;
-                statusEl.classList.add("connected");
+                const label = `MIDI接続中: ${inputs[0].name || "MIDIデバイス"}`;
+                ["midi-status", "test-midi-status"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) { el.textContent = label; el.classList.add("connected"); }
+                });
                 inputs.forEach(input => {
                     input.onmidimessage = (msg) => {
                         const [cmd, noteNum, velocity] = msg.data;
@@ -1573,33 +1646,28 @@
                             if (typeof window.__onExternalNoteInput === "function") {
                                 window.__onExternalNoteInput(noteNum, noteNum, performance.now());
                             }
-                            const targetMidi = getTargetSoundingMidi();
+                            const targets = getTargetSoundingMidis();
                             practiceHeardDisplayEl.textContent = `MIDI入力: #${noteNum}`;
-                            if (targetMidi === null) return;
-                            if (noteNum === targetMidi) {
-                                practiceVerdictEl.textContent = "〇 正解！";
-                                practiceVerdictEl.className = "practice-verdict ok";
-                                if (currentNoteIdx < practiceNotes.length - 1) {
-                                    currentNoteIdx++;
-                                    renderPracticeSequence();
-                                } else {
-                                    if (typeof window.updateRadarFromPractice === "function") {
-                                        window.updateRadarFromPractice(95);
-                                    }
+                            if (targets.rh === null && targets.lh === null) return;
+                            if (noteNum === targets.rh || noteNum === targets.lh) {
+                                practiceVerdictEl.textContent = "〇 正解！"; practiceVerdictEl.className = "practice-verdict ok";
+                                if (currentNoteIdx < practiceNotes.length - 1) { currentNoteIdx++; renderPracticeSequence(); }
+                                else {
+                                    if (typeof window.updateRadarFromPractice === "function") window.updateRadarFromPractice(95);
                                     showToast("最後まで演奏できました！");
                                 }
                             } else {
-                                practiceVerdictEl.textContent = "△ ミス";
-                                practiceVerdictEl.className = "practice-verdict off";
+                                practiceVerdictEl.textContent = "△ ミス"; practiceVerdictEl.className = "practice-verdict off";
                             }
                         }
                     };
                 });
             } catch (e) {
-                statusEl.textContent = "MIDI接続が拒否されました";
+                if (statusEl) statusEl.textContent = "MIDI接続が拒否されました";
             }
         }
-        document.getElementById("connect-midi-btn").addEventListener("click", connectMidiKeyboard);
+        document.getElementById("connect-midi-btn").addEventListener("click", () => connectMidiKeyboard("midi-status"));
+        document.getElementById("test-connect-midi-btn").addEventListener("click", () => connectMidiKeyboard("test-midi-status"));
 
         let tunerStream = null, tunerAnalyser = null, tunerIsListening = false, tunerAnimationId = null;
         const tunerBtn = document.getElementById('tuner-btn');
@@ -1622,8 +1690,7 @@
                 tunerAnalyser.fftSize = 2048;
                 source.connect(tunerAnalyser);
                 tunerIsListening = true;
-                tunerBtn.textContent = "マイクを停止";
-                tunerBtn.classList.add('ng');
+                tunerBtn.textContent = "マイクを停止"; tunerBtn.classList.add('ng');
                 updateTunerPitch();
             } catch (err) {
                 showToast("マイクへのアクセスを許可してください", "error");
@@ -1633,15 +1700,9 @@
         function stopTuner() {
             tunerIsListening = false;
             if (tunerAnimationId) cancelAnimationFrame(tunerAnimationId);
-            if (tunerStream) {
-                tunerStream.getTracks().forEach(t => t.stop());
-                tunerStream = null;
-            }
-            tunerBtn.textContent = "マイクを起動";
-            tunerBtn.classList.remove('ng');
-            tunerNoteEl.textContent = "--";
-            tunerFreqEl.textContent = "-- Hz";
-            tunerCentsEl.textContent = "-- cent";
+            if (tunerStream) { tunerStream.getTracks().forEach(t => t.stop()); tunerStream = null; }
+            tunerBtn.textContent = "マイクを起動"; tunerBtn.classList.remove('ng');
+            tunerNoteEl.textContent = "--"; tunerFreqEl.textContent = "-- Hz"; tunerCentsEl.textContent = "-- cent";
             tunerPointerEl.style.left = "50%";
         }
 
@@ -1657,8 +1718,7 @@
                 tunerNoteEl.textContent = `${noteStrings[((nearestMidi % 12) + 12) % 12]}${Math.floor(nearestMidi / 12) - 1}`;
                 tunerFreqEl.textContent = `${freq.toFixed(1)} Hz`;
                 tunerCentsEl.textContent = `${cents >= 0 ? '+' : ''}${cents} cent`;
-                const clamped = Math.max(-50, Math.min(50, cents));
-                tunerPointerEl.style.left = `${50 + clamped}%`;
+                tunerPointerEl.style.left = `${50 + Math.max(-50, Math.min(50, cents))}%`;
             }
             tunerAnimationId = requestAnimationFrame(updateTunerPitch);
         }
@@ -1670,9 +1730,9 @@
 
         const ROADMAPS = {
             piano: [
-                { lv: "Lv.1 基礎", title: "まずはゆっくり両手の音階・和音に慣れる", notes: [{note:"C4",beats:1},{note:"D4",beats:1},{note:"E4",beats:1},{note:"F4",beats:1},{note:"G4",beats:2}] },
-                { lv: "Lv.2 表現", title: "エリーゼのために前半分（17音）", notes: practiceNotes.slice() },
-                { lv: "Lv.3 目標", title: "一定の拍感と伴奏のバランス（Summer相当）", notes: [{note:"D4",beats:1},{note:"A4",beats:1},{note:"G4",beats:0.5},{note:"F#4",beats:0.5},{note:"E4",beats:1},{note:"A4",beats:1}] }
+                { lv: "Lv.1 基礎", title: "まずはゆっくり両手の音階・和音に慣れる", notes: [{note:"C4",lh:"C3",beats:1},{note:"D4",lh:"G2",beats:1},{note:"E4",lh:"C3",beats:1},{note:"F4",lh:"F2",beats:1},{note:"G4",lh:"G2",beats:2}] },
+                { lv: "Lv.2 表現", title: "エリーゼのために前半分（両手・16音）", notes: practiceNotes.slice() },
+                { lv: "Lv.3 目標", title: "一定の拍感と伴奏のバランス（Summer両手）", notes: [{note:"D4",lh:"D3",beats:1},{note:"A4",lh:"A2",beats:1},{note:"G4",lh:"G2",beats:0.5},{note:"F#4",lh:null,beats:0.5},{note:"E4",lh:"A2",beats:1},{note:"A4",lh:"D3",beats:1}] }
             ],
             guitar: [
                 { lv: "Lv.1 基礎", title: "開放弦と単音リズム練習", notes: [{note:"E2",beats:1},{note:"A2",beats:1},{note:"D3",beats:1},{note:"G3",beats:1}] },
@@ -1720,16 +1780,13 @@
             (ROADMAPS[inst] || ROADMAPS.piano).forEach(item => {
                 const div = document.createElement("div");
                 div.className = "step-card";
-
                 const badge = document.createElement("span");
                 badge.className = "step-badge";
                 badge.textContent = item.lv;
-
                 const title = document.createElement("div");
                 title.style.fontSize = "0.84rem";
                 title.style.fontWeight = "700";
                 title.textContent = item.title;
-
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "secondary";
@@ -1742,10 +1799,7 @@
                     document.getElementById("studio-modal").style.display = "flex";
                     if (studioViewMode === 'waterfall') startWaterfallLoop();
                 });
-
-                div.appendChild(badge);
-                div.appendChild(title);
-                div.appendChild(btn);
+                div.appendChild(badge); div.appendChild(title); div.appendChild(btn);
                 list.appendChild(div);
             });
         }
@@ -1756,94 +1810,97 @@
         const PRACTICAL_TESTS = {
             easy: {
                 key: "easy",
-                label: "簡単実技（エリーゼのために前半・24音）",
+                label: "簡単実技（エリーゼのために前半・両手24音）",
                 bpm: 96,
                 notes: [
-                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
-                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
-                    { note: "E5", beats: 0.5 }, { note: "B4", beats: 0.5 },
-                    { note: "D5", beats: 0.5 }, { note: "C5", beats: 0.5 },
-                    { note: "A4", beats: 1.5 }, { note: "C4", beats: 0.5 },
-                    { note: "E4", beats: 0.5 }, { note: "A4", beats: 0.5 },
-                    { note: "B4", beats: 1.5 }, { note: "E4", beats: 0.5 },
-                    { note: "G#4", beats: 0.5 }, { note: "B4", beats: 0.5 },
-                    { note: "C5", beats: 1.5 }, { note: "E4", beats: 0.5 },
-                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
-                    { note: "E5", beats: 0.5 }, { note: "D#5", beats: 0.5 },
-                    { note: "E5", beats: 0.5 }, { note: "B4", beats: 0.5 }
+                    { note: "E5", lh: null, beats: 0.5 }, { note: "D#5", lh: null, beats: 0.5 },
+                    { note: "E5", lh: null, beats: 0.5 }, { note: "D#5", lh: null, beats: 0.5 },
+                    { note: "E5", lh: null, beats: 0.5 }, { note: "B4", lh: null, beats: 0.5 },
+                    { note: "D5", lh: null, beats: 0.5 }, { note: "C5", lh: null, beats: 0.5 },
+                    { note: "A4", lh: "A2", beats: 1.5 }, { note: "C4", lh: "E3", beats: 0.5 },
+                    { note: "E4", lh: "A3", beats: 0.5 }, { note: "A4", lh: null, beats: 0.5 },
+                    { note: "B4", lh: "E2", beats: 1.5 }, { note: "E4", lh: "E3", beats: 0.5 },
+                    { note: "G#4", lh: "G#3", beats: 0.5 }, { note: "B4", lh: null, beats: 0.5 },
+                    { note: "C5", lh: "A2", beats: 1.5 }, { note: "E4", lh: "E3", beats: 0.5 },
+                    { note: "E5", lh: null, beats: 0.5 }, { note: "D#5", lh: null, beats: 0.5 },
+                    { note: "E5", lh: null, beats: 0.5 }, { note: "D#5", lh: null, beats: 0.5 },
+                    { note: "E5", lh: null, beats: 0.5 }, { note: "B4", lh: null, beats: 0.5 }
                 ]
             },
             hard: {
                 key: "hard",
-                label: "難しめ実技（Summer長尺・24音）",
+                label: "難しめ実技（Summer長尺・両手24音）",
                 bpm: 118,
                 notes: [
-                    { note: "D4", beats: 1 }, { note: "A4", beats: 1 },
-                    { note: "G4", beats: 0.5 }, { note: "F#4", beats: 0.5 },
-                    { note: "E4", beats: 1 }, { note: "A4", beats: 1 },
-                    { note: "D5", beats: 1 }, { note: "A4", beats: 0.5 },
-                    { note: "G4", beats: 0.5 }, { note: "F#4", beats: 1 },
-                    { note: "E4", beats: 0.5 }, { note: "F#4", beats: 0.5 },
-                    { note: "G4", beats: 1 }, { note: "D5", beats: 1 },
-                    { note: "B4", beats: 0.5 }, { note: "A4", beats: 0.5 },
-                    { note: "G4", beats: 1 }, { note: "F#4", beats: 1 },
-                    { note: "E4", beats: 0.5 }, { note: "D4", beats: 0.5 },
-                    { note: "A4", beats: 1 }, { note: "G4", beats: 0.5 },
-                    { note: "F#4", beats: 0.5 }, { note: "D4", beats: 2 }
+                    { note: "D4", lh: "D3", beats: 1 }, { note: "A4", lh: "A2", beats: 1 },
+                    { note: "G4", lh: "G2", beats: 0.5 }, { note: "F#4", lh: null, beats: 0.5 },
+                    { note: "E4", lh: "A2", beats: 1 }, { note: "A4", lh: "D3", beats: 1 },
+                    { note: "D5", lh: "D3", beats: 1 }, { note: "A4", lh: "A2", beats: 0.5 },
+                    { note: "G4", lh: null, beats: 0.5 }, { note: "F#4", lh: "B2", beats: 1 },
+                    { note: "E4", lh: "G2", beats: 0.5 }, { note: "F#4", lh: null, beats: 0.5 },
+                    { note: "G4", lh: "G2", beats: 1 }, { note: "D5", lh: "D3", beats: 1 },
+                    { note: "B4", lh: "G2", beats: 0.5 }, { note: "A4", lh: null, beats: 0.5 },
+                    { note: "G4", lh: "A2", beats: 1 }, { note: "F#4", lh: "D3", beats: 1 },
+                    { note: "E4", lh: "A2", beats: 0.5 }, { note: "D4", lh: null, beats: 0.5 },
+                    { note: "A4", lh: "A2", beats: 1 }, { note: "G4", lh: "G2", beats: 0.5 },
+                    { note: "F#4", lh: null, beats: 0.5 }, { note: "D4", lh: "D3", beats: 2 }
                 ]
             }
         };
 
-        let activePracticalTest = null;
-        let testTimerId = null;
-        let testStartTime = 0;
-        let testNoteIndex = 0;
-        let testNoteMatched = false;
-        let testMissCount = 0;
-        let testRhythmOffsetsMs = [];
-        let testMicStream = null;
-        let testAnalyser = null;
-        let testMicRafId = null;
+        const testModal = document.getElementById("test-modal");
+        const testStaffSvg = document.getElementById("test-staff-svg");
+        const testStartBtn = document.getElementById("test-start-btn");
+        const testStopBtn = document.getElementById("test-stop-btn");
+
+        let selectedTestDef = null, activePracticalTest = null, testTimerId = null, testStartTime = 0;
+        let testNoteIndex = 0, testRhMatched = false, testLhMatched = false, testMissCount = 0;
+        let testRhythmOffsetsMs = [], testMicStream = null, testAnalyser = null, testMicRafId = null;
+
+        function openPracticalTestModal(type) {
+            stopPracticalTest(false);
+            const def = PRACTICAL_TESTS[type];
+            if (!def) return;
+            selectedTestDef = def;
+            document.getElementById("test-modal-title").textContent = `🎹 ${def.label}`;
+            document.getElementById("test-status-text").textContent = `BPM ${def.bpm}：譜面を確認して「テストスタート」を押してください`;
+            document.getElementById("test-progress-badge").textContent = `0 / ${def.notes.length}`;
+            document.getElementById("test-meter-fill").style.width = "0%";
+            document.getElementById("test-miss-display").textContent = "ミス: 0";
+            document.getElementById("test-rhythm-display").textContent = "リズムズレ: --";
+            document.getElementById("test-feedback").textContent = "待機中（まだ開始していません）";
+            testStartBtn.style.display = "inline-block";
+            testStopBtn.style.display = "none";
+            renderGrandStaffSvg(testStaffSvg, def.notes, 0, {
+                width: 1040, height: 300, hitX: 130, pxPerBeat: 92, trebleTop: 48, bassTop: 184, lineGap: 12.5
+            });
+            testModal.style.display = "flex";
+        }
 
         function stopPracticalTest(saveResult = false) {
-            if (testTimerId) {
-                clearInterval(testTimerId);
-                testTimerId = null;
-            }
-            if (testMicRafId) {
-                cancelAnimationFrame(testMicRafId);
-                testMicRafId = null;
-            }
-            if (testMicStream) {
-                testMicStream.getTracks().forEach(t => t.stop());
-                testMicStream = null;
-            }
+            if (testTimerId) { clearInterval(testTimerId); testTimerId = null; }
+            if (testMicRafId) { cancelAnimationFrame(testMicRafId); testMicRafId = null; }
+            if (testMicStream) { testMicStream.getTracks().forEach(t => t.stop()); testMicStream = null; }
             window.__onExternalNoteInput = null;
-
             const current = activePracticalTest;
             activePracticalTest = null;
-            document.getElementById("test-stage").classList.remove("active");
-
+            testStartBtn.style.display = "inline-block";
+            testStopBtn.style.display = "none";
             if (saveResult && current) {
                 const avgOffset = testRhythmOffsetsMs.length
-                    ? Math.round(testRhythmOffsetsMs.reduce((a, b) => a + b, 0) / testRhythmOffsetsMs.length)
-                    : 450;
-                const missPenalty = testMissCount * 6;
-                const rhythmPenalty = Math.min(35, Math.round(avgOffset / 25));
-                const score = Math.max(0, Math.min(100, 100 - missPenalty - rhythmPenalty));
-
-                if (typeof window.__setPracticalTestScore === "function") {
-                    window.__setPracticalTestScore(current.key, score);
-                }
+                    ? Math.round(testRhythmOffsetsMs.reduce((a, b) => a + b, 0) / testRhythmOffsetsMs.length) : 450;
+                const score = Math.max(0, Math.min(100, 100 - testMissCount * 6 - Math.min(35, Math.round(avgOffset / 25))));
+                if (typeof window.__setPracticalTestScore === "function") window.__setPracticalTestScore(current.key, score);
+                document.getElementById("test-status-text").textContent = `完了！スコア: ${score}点（ミス ${testMissCount} / 平均ズレ ${avgOffset}ms）`;
+                document.getElementById("test-feedback").textContent = "5角形チャートに反映しました";
                 showToast(`${current.label}: ${score}点（ミス${testMissCount} / 平均ズレ${avgOffset}ms）`);
             }
         }
 
-        async function startPracticalTest(type) {
+        async function runSelectedPracticalTest() {
+            if (!selectedTestDef) return;
             stopPracticalTest(false);
-            const def = PRACTICAL_TESTS[type];
-            if (!def) return;
-
+            const def = selectedTestDef;
             try {
                 testMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 const ctx = getAudioContext();
@@ -1854,20 +1911,20 @@
             } catch (e) {
                 showToast("マイクが使えない場合はMIDIキーボードで演奏してください", "error");
             }
-
             activePracticalTest = def;
-            testNoteIndex = 0;
-            testNoteMatched = false;
-            testMissCount = 0;
-            testRhythmOffsetsMs = [];
-            testStartTime = performance.now();
+            testNoteIndex = 0; testRhMatched = false; testLhMatched = !def.notes[0].lh;
+            testMissCount = 0; testRhythmOffsetsMs = []; testStartTime = performance.now();
+            testStartBtn.style.display = "none"; testStopBtn.style.display = "inline-block";
+            document.getElementById("test-status-text").textContent = `演奏中... BPM ${def.bpm}（止まらず両手で演奏）`;
+            document.getElementById("test-feedback").textContent = "スタート！";
 
             const beatMs = (60 / def.bpm) * 1000;
             const noteSchedules = [];
             let accMs = 0;
             def.notes.forEach(n => {
                 noteSchedules.push({
-                    midi: writtenNoteToMidi(n.note),
+                    rhMidi: writtenNoteToMidi(n.note),
+                    lhMidi: n.lh ? writtenNoteToMidi(n.lh) : null,
                     startMs: accMs,
                     endMs: accMs + (Number(n.beats) || 1) * beatMs
                 });
@@ -1875,33 +1932,29 @@
             });
             const totalDurationMs = accMs + beatMs * 0.5;
 
-            const testStaffSvg = document.getElementById("test-staff-svg");
-            document.getElementById("test-stage").classList.add("active");
-            document.getElementById("test-title").textContent = def.label;
-            document.getElementById("test-prompt").textContent = `BPM ${def.bpm} で止まらず演奏（マイク/MIDI対応）`;
-            document.getElementById("test-miss-display").textContent = "ミス: 0";
-            document.getElementById("test-rhythm-display").textContent = "リズムズレ: --";
-            document.getElementById("test-feedback").textContent = "スタート！";
-            renderStaffNotesSvg(testStaffSvg, def.notes, 0, {
-                width: 360, height: 92, hitX: 68, pxPerBeat: 48, staffTop: 22, lineGap: 8.5, clefX: 8, clefSize: 38
-            });
-
             const handleInput = (midiNum, exactMidiFloat, nowMs) => {
                 if (!activePracticalTest) return;
                 const slot = noteSchedules[testNoteIndex];
-                if (!slot || slot.midi === null) return;
+                if (!slot) return;
                 const elapsed = nowMs - testStartTime;
-                const diffCents = Math.abs((exactMidiFloat - slot.midi) * 100);
-
-                if (diffCents <= 45) {
-                    if (!testNoteMatched) {
-                        testNoteMatched = true;
-                        const offsetMs = Math.round(Math.abs(elapsed - slot.startMs));
-                        testRhythmOffsetsMs.push(offsetMs);
-                        document.getElementById("test-rhythm-display").textContent = `リズムズレ: ${offsetMs}ms`;
-                        document.getElementById("test-feedback").textContent = "〇 拍内ヒット！";
-                    }
-                } else {
+                const rhDiff = slot.rhMidi !== null ? Math.abs((exactMidiFloat - slot.rhMidi) * 100) : 9999;
+                const lhDiff = slot.lhMidi !== null ? Math.abs((exactMidiFloat - slot.lhMidi) * 100) : 9999;
+                let matched = false;
+                if (rhDiff <= 45 && !testRhMatched) {
+                    testRhMatched = true; matched = true;
+                    const offsetMs = Math.round(Math.abs(elapsed - slot.startMs));
+                    testRhythmOffsetsMs.push(offsetMs);
+                    document.getElementById("test-rhythm-display").textContent = `リズムズレ: ${offsetMs}ms`;
+                    document.getElementById("test-feedback").textContent = "〇 右手ヒット！";
+                }
+                if (lhDiff <= 45 && !testLhMatched) {
+                    testLhMatched = true; matched = true;
+                    const offsetMs = Math.round(Math.abs(elapsed - slot.startMs));
+                    testRhythmOffsetsMs.push(offsetMs);
+                    document.getElementById("test-rhythm-display").textContent = `リズムズレ: ${offsetMs}ms`;
+                    document.getElementById("test-feedback").textContent = "〇 左手ヒット！";
+                }
+                if (!matched && rhDiff > 45 && lhDiff > 45) {
                     testMissCount++;
                     document.getElementById("test-miss-display").textContent = `ミス: ${testMissCount}`;
                     document.getElementById("test-feedback").textContent = "× 違う音！";
@@ -1927,68 +1980,52 @@
             testTimerId = setInterval(() => {
                 if (!activePracticalTest) return;
                 const elapsed = performance.now() - testStartTime;
-                const pct = Math.min(100, Math.round((elapsed / totalDurationMs) * 100));
-                document.getElementById("test-meter-fill").style.width = `${pct}%`;
-
+                document.getElementById("test-meter-fill").style.width = `${Math.min(100, Math.round((elapsed / totalDurationMs) * 100))}%`;
                 let changed = false;
                 while (testNoteIndex < noteSchedules.length && elapsed > noteSchedules[testNoteIndex].endMs) {
-                    if (!testNoteMatched) {
+                    const slot = noteSchedules[testNoteIndex];
+                    if (!testRhMatched || (slot.lhMidi !== null && !testLhMatched)) {
                         testMissCount++;
                         document.getElementById("test-miss-display").textContent = `ミス: ${testMissCount}`;
                         document.getElementById("test-feedback").textContent = "× 見逃し（止まらず進行）";
                     }
                     testNoteIndex++;
-                    testNoteMatched = false;
+                    if (testNoteIndex < noteSchedules.length) {
+                        testRhMatched = noteSchedules[testNoteIndex].rhMidi === null;
+                        testLhMatched = noteSchedules[testNoteIndex].lhMidi === null;
+                    }
                     changed = true;
                 }
-
                 if (changed && testNoteIndex < def.notes.length) {
-                    renderStaffNotesSvg(testStaffSvg, def.notes, testNoteIndex, {
-                        width: 360, height: 92, hitX: 68, pxPerBeat: 48, staffTop: 22, lineGap: 8.5, clefX: 8, clefSize: 38
+                    renderGrandStaffSvg(testStaffSvg, def.notes, testNoteIndex, {
+                        width: 1040, height: 300, hitX: 130, pxPerBeat: 92, trebleTop: 48, bassTop: 184, lineGap: 12.5
                     });
                 }
-
-                const shownIdx = Math.min(testNoteIndex + 1, noteSchedules.length);
-                document.getElementById("test-progress").textContent = `${shownIdx} / ${noteSchedules.length}`;
-
-                if (elapsed >= totalDurationMs) {
-                    stopPracticalTest(true);
-                }
+                document.getElementById("test-progress-badge").textContent = `${Math.min(testNoteIndex + 1, noteSchedules.length)} / ${noteSchedules.length}`;
+                if (elapsed >= totalDurationMs) stopPracticalTest(true);
             }, 60);
         }
 
-        document.getElementById("start-easy-test-btn").addEventListener("click", () => startPracticalTest("easy"));
-        document.getElementById("start-hard-test-btn").addEventListener("click", () => startPracticalTest("hard"));
-        document.getElementById("cancel-test-btn").addEventListener("click", () => stopPracticalTest(false));
+        document.getElementById("open-easy-test-btn").addEventListener("click", () => openPracticalTestModal("easy"));
+        document.getElementById("open-hard-test-btn").addEventListener("click", () => openPracticalTestModal("hard"));
+        testStartBtn.addEventListener("click", runSelectedPracticalTest);
+        testStopBtn.addEventListener("click", () => stopPracticalTest(false));
+        document.getElementById("close-test-modal-btn").addEventListener("click", () => {
+            stopPracticalTest(false);
+            testModal.style.display = "none";
+        });
     </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
         import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithPopup,
-            signOut,
-            onAuthStateChanged
+            getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
         import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            collection,
-            addDoc,
-            getDocs,
-            query,
-            orderBy,
-            writeBatch,
-            serverTimestamp
+            getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, orderBy, writeBatch, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-        const ADMIN_EMAILS = [
-            "iyokou.deizin@gmail.com"
-        ];
-
+        const ADMIN_EMAILS = ["iyokou.deizin@gmail.com"];
         const firebaseConfig = {
             apiKey: "AIzaSyA5TNR7IeU8ehTrXg7mPTGX2kwmSxbWoz0",
             authDomain: "otomo-a935f.firebaseapp.com",
@@ -2031,28 +2068,21 @@
 
         function getVerifiedGoogleUser(user) {
             if (!user || user.isAnonymous) return null;
-            const hasGoogle = Array.isArray(user.providerData) &&
-                user.providerData.some(p => p.providerId === "google.com");
+            const hasGoogle = Array.isArray(user.providerData) && user.providerData.some(p => p.providerId === "google.com");
             return hasGoogle ? user : null;
         }
-
         function isAdminUser(user) {
             if (!user || !user.email) return false;
             return ADMIN_EMAILS.includes(user.email.toLowerCase());
         }
 
-        let verifiedUser = null;
-        let isAdmin = false;
-
+        let verifiedUser = null, isAdmin = false;
         let basePracticeScores = { pitch: 35, rhythm: 35, reading: 30, streak: 15, challenge: 20 };
         let testScores = { easy: null, hard: null };
 
         function computeRadarScores() {
-            const easy = testScores.easy ?? 50;
-            const hard = testScores.hard ?? 50;
-            const hasEasy = testScores.easy !== null;
-            const hasHard = testScores.hard !== null;
-
+            const easy = testScores.easy ?? 50, hard = testScores.hard ?? 50;
+            const hasEasy = testScores.easy !== null, hasHard = testScores.hard !== null;
             return {
                 pitch: Math.min(100, Math.round(basePracticeScores.pitch * (hasEasy ? 0.6 : 1) + (hasEasy ? easy * 0.4 : 0))),
                 rhythm: Math.min(100, Math.round(basePracticeScores.rhythm * (hasEasy || hasHard ? 0.5 : 1) + (hasEasy ? easy * 0.2 : 0) + (hasHard ? hard * 0.3 : 0))),
@@ -2068,11 +2098,8 @@
             if (!svg) return;
             const cx = 130, cy = 115, r = 78;
             const labels = [
-                { key: "pitch", text: "音程" },
-                { key: "rhythm", text: "リズム" },
-                { key: "reading", text: "譜読み" },
-                { key: "streak", text: "継続力" },
-                { key: "challenge", text: "挑戦曲" }
+                { key: "pitch", text: "音程" }, { key: "rhythm", text: "リズム" },
+                { key: "reading", text: "譜読み" }, { key: "streak", text: "継続力" }, { key: "challenge", text: "挑戦曲" }
             ];
             const pointAt = (idx, ratio) => {
                 const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
@@ -2080,48 +2107,151 @@
             };
             let html = "";
             [0.33, 0.66, 1].forEach(level => {
-                const pts = labels.map((_, i) => pointAt(i, level).join(",")).join(" ");
-                html += `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
+                html += `<polygon points="${labels.map((_, i) => pointAt(i, level).join(",")).join(" ")}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
             });
             labels.forEach((l, i) => {
-                const [x, y] = pointAt(i, 1);
-                const [lx, ly] = pointAt(i, 1.24);
+                const [x, y] = pointAt(i, 1), [lx, ly] = pointAt(i, 1.24);
                 html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
                 html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#334155">${l.text}</text>`;
             });
-            const dataPts = labels.map((l, i) => pointAt(i, Math.max(0.1, Math.min(1, (scores[l.key] || 0) / 100))).join(",")).join(" ");
-            html += `<polygon points="${dataPts}" fill="rgba(79,70,229,0.28)" stroke="#4f46e5" stroke-width="2"/>`;
+            html += `<polygon points="${labels.map((l, i) => pointAt(i, Math.max(0.1, Math.min(1, (scores[l.key] || 0) / 100))).join(",")).join(" ")}" fill="rgba(79,70,229,0.28)" stroke="#4f46e5" stroke-width="2"/>`;
             svg.innerHTML = html;
-
             document.getElementById("easy-test-score").textContent = testScores.easy === null ? "--" : `${testScores.easy}点`;
             document.getElementById("hard-test-score").textContent = testScores.hard === null ? "--" : `${testScores.hard}点`;
         }
         drawRadarChart();
 
-        window.__setPracticalTestScore = function(key, score) {
-            testScores[key] = score;
-            drawRadarChart();
-        };
-
-        window.recordReadingChallenge = function() {
+        window.__setPracticalTestScore = (key, score) => { testScores[key] = score; drawRadarChart(); };
+        window.recordReadingChallenge = () => {
             basePracticeScores.reading = Math.min(100, basePracticeScores.reading + 10);
             basePracticeScores.challenge = Math.min(100, basePracticeScores.challenge + 8);
             drawRadarChart();
         };
-
-        window.updateRadarFromPractice = function(accuracyPercent) {
-            basePracticeScores.pitch = Math.round((basePracticeScores.pitch + accuracyPercent) / 2);
+        window.updateRadarFromPractice = (acc) => {
+            basePracticeScores.pitch = Math.round((basePracticeScores.pitch + acc) / 2);
             basePracticeScores.rhythm = Math.min(100, basePracticeScores.rhythm + 10);
             basePracticeScores.challenge = Math.min(100, basePracticeScores.challenge + 12);
             drawRadarChart();
         };
 
+        const GACHA_COST = 50;
+        const GACHA_POOL = [
+            { id: "c_note", name: "おんぷくん", image: "./images/c_note.png", emoji: "🎵", rarity: "コモン", rKey: "common", rate: 20, desc: "基本の8分音符。" },
+            { id: "c_metro", name: "チクタクちゃん", image: "./images/c_metro.png", emoji: "⏱️", rarity: "コモン", rKey: "common", rate: 20, desc: "リズムを守る見習い。" },
+            { id: "uc_mic", name: "マイクっち", image: "./images/uc_mic.png", emoji: "🎤", rarity: "アンコモン", rKey: "uncommon", rate: 17.5, desc: "歌が大好きな相棒。" },
+            { id: "uc_bell", name: "ベルりん", image: "./images/uc_bell.png", emoji: "🔔", rarity: "アンコモン", rKey: "uncommon", rate: 17.5, desc: "澄んだ音で応援。" },
+            { id: "r_guitar", name: "ロックにゃん", image: "./images/r_guitar.png", emoji: "🎸", rarity: "レア", rKey: "rare", rate: 5, desc: "コード弾きが得意。" },
+            { id: "r_sax", name: "ジャズわん", image: "./images/r_sax.png", emoji: "🎷", rarity: "レア", rKey: "rare", rate: 5, desc: "夜が似合うサックス犬。" },
+            { id: "e_violin", name: "ビオラ姫", image: "./images/e_violin.png", emoji: "🎻", rarity: "エピック", rKey: "epic", rate: 4, desc: "美しいビブラートの使い手。" },
+            { id: "e_piano", name: "グランド伯爵", image: "./images/e_piano.png", emoji: "🎹", rarity: "エピック", rKey: "epic", rate: 4, desc: "両手演奏を極めた紳士。" },
+            { id: "l_crown", name: "マエストロ龍", image: "./images/l_crown.png", emoji: "🐉", rarity: "レジェンド", rKey: "legend", rate: 5, desc: "伝説の指揮者。" },
+            { id: "u_star", name: "星屑シンフォニー", image: "./images/u_star.png", emoji: "🌟", rarity: "ユニーク", rKey: "unique", rate: 1.8, desc: "奇跡のハーモニーを奏でる。" },
+            { id: "s_phoenix", name: "音霊フェニックス", image: "./images/s_phoenix.png", emoji: "🔥", rarity: "シークレット", rKey: "secret", rate: 0.2, desc: "幻のシークレットキャラ。" }
+        ];
+
+        let userCoins = 0, userCollection = {};
+        const coinBalanceEl = document.getElementById("coin-balance");
+        const gachaModalCoinsEl = document.getElementById("gacha-modal-coins");
+        const gachaModal = document.getElementById("gacha-modal");
+        const collectionGridEl = document.getElementById("collection-grid");
+        const collectionCountEl = document.getElementById("collection-count");
+
+        function updateCoinUi() {
+            coinBalanceEl.textContent = String(userCoins);
+            gachaModalCoinsEl.textContent = String(userCoins);
+        }
+
+        function createCharVisualEl(ch, isOwned, className) {
+            const box = document.createElement("div");
+            box.className = className;
+            if (!isOwned) { box.textContent = "❓"; return box; }
+            if (ch.image) {
+                const img = document.createElement("img");
+                img.src = ch.image; img.alt = ch.name;
+                img.onerror = () => { box.textContent = ch.emoji; };
+                box.appendChild(img);
+            } else {
+                box.textContent = ch.emoji;
+            }
+            return box;
+        }
+
+        function renderCollection() {
+            collectionGridEl.innerHTML = "";
+            let ownedTypes = 0;
+            GACHA_POOL.forEach(ch => {
+                const count = Number(userCollection[ch.id] || 0);
+                const owned = count > 0;
+                if (owned) ownedTypes++;
+                const card = document.createElement("div");
+                card.className = "char-card" + (owned ? "" : " locked");
+                card.appendChild(createCharVisualEl(ch, owned, "char-card-visual"));
+                card.innerHTML += `
+                    <span class="rarity-badge rarity-${ch.rKey}">${ch.rarity}</span>
+                    <div style="font-weight:700;">${owned ? ch.name : "？？？"}</div>
+                    <div style="font-size:0.7rem; color:var(--text-sub); font-family:var(--font-mono);">${owned ? `所持: ${count}` : `${ch.rate}%`}</div>
+                `;
+                collectionGridEl.appendChild(card);
+            });
+            collectionCountEl.textContent = `${ownedTypes} / ${GACHA_POOL.length}`;
+        }
+
+        async function loadRewardState() {
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
+                userCoins = 0; userCollection = {}; updateCoinUi(); renderCollection(); return;
+            }
+            try {
+                const snap = await getDoc(doc(db, "users", verifiedUser.uid));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    userCoins = Number(data.coins || 0);
+                    userCollection = data.collection || {};
+                } else { userCoins = 0; userCollection = {}; }
+            } catch (err) { console.error("コイン/図鑑取得エラー:", err); }
+            updateCoinUi(); renderCollection();
+        }
+
+        async function saveRewardState() {
+            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) return;
+            await setDoc(doc(db, "users", verifiedUser.uid), {
+                coins: userCoins, collection: userCollection, updatedAt: serverTimestamp()
+            }, { merge: true });
+        }
+
+        function rollGachaCharacter() {
+            const r = Math.random() * 100;
+            let acc = 0;
+            for (const ch of GACHA_POOL) { acc += ch.rate; if (r < acc) return ch; }
+            return GACHA_POOL[0];
+        }
+
+        document.getElementById("open-gacha-btn").addEventListener("click", () => {
+            updateCoinUi(); renderCollection(); gachaModal.style.display = "flex";
+        });
+        document.getElementById("close-gacha-btn").addEventListener("click", () => gachaModal.style.display = "none");
+        document.getElementById("close-gacha-footer-btn").addEventListener("click", () => gachaModal.style.display = "none");
+
+        document.getElementById("roll-gacha-btn").addEventListener("click", async () => {
+            if (userCoins < GACHA_COST) { window.showToast(`コインが足りません（必要: ${GACHA_COST}コイン）`, "error"); return; }
+            userCoins -= GACHA_COST;
+            const picked = rollGachaCharacter();
+            userCollection[picked.id] = Number(userCollection[picked.id] || 0) + 1;
+            updateCoinUi(); renderCollection();
+
+            const resultVisual = document.getElementById("gacha-result-visual");
+            resultVisual.innerHTML = "";
+            resultVisual.appendChild(createCharVisualEl(picked, true, "gacha-result-visual"));
+            document.getElementById("gacha-result-rarity").innerHTML = `<span class="rarity-badge rarity-${picked.rKey}">${picked.rarity}（${picked.rate}%）</span>`;
+            document.getElementById("gacha-result-name").textContent = picked.name;
+            document.getElementById("gacha-result-desc").textContent = picked.desc;
+
+            try { await saveRewardState(); window.showToast(`「${picked.name}」をゲットしました！`); }
+            catch (err) { console.error("ガチャ結果保存エラー:", err); window.showToast("結果の保存に失敗しました", "error"); }
+        });
+
         function getTodayKey() {
             const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
         function calcStreak(dateKeys) {
@@ -2130,20 +2260,14 @@
             const cursor = new Date();
             while (true) {
                 const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
-                if (set.has(key)) {
-                    streak++;
-                    cursor.setDate(cursor.getDate() - 1);
-                } else {
-                    break;
-                }
+                if (set.has(key)) { streak++; cursor.setDate(cursor.getDate() - 1); } else break;
             }
             return streak;
         }
 
         async function loadPracticeStats() {
             if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
-                streakDaysEl.textContent = "0";
-                totalDaysEl.textContent = "0";
+                streakDaysEl.textContent = "0"; totalDaysEl.textContent = "0";
                 practiceSaveNoteEl.textContent = "※未ログインのため保存されません（ログインで保存）";
                 return;
             }
@@ -2151,104 +2275,69 @@
                 const snap = await getDocs(collection(db, "users", verifiedUser.uid, "practice"));
                 const dates = snap.docs.map(d => d.id);
                 const streak = calcStreak(dates);
-                streakDaysEl.textContent = String(streak);
-                totalDaysEl.textContent = String(dates.length);
+                streakDaysEl.textContent = String(streak); totalDaysEl.textContent = String(dates.length);
                 basePracticeScores.streak = Math.min(100, 15 + streak * 12 + dates.length * 4);
                 drawRadarChart();
                 practiceSaveNoteEl.textContent = `Firestore保存済み（${verifiedUser.displayName} さん）`;
-            } catch (err) {
-                console.error("練習記録取得エラー:", err);
-                practiceSaveNoteEl.textContent = "練習記録の読み込みに失敗しました";
-            }
+            } catch (err) { console.error("練習記録取得エラー:", err); }
         }
 
         checkinBtn.addEventListener("click", async () => {
             if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
-                window.showToast("練習記録の保存にはGoogleログインが必要です", "error");
-                return;
+                window.showToast("ログイン報酬の保存にはGoogleログインが必要です", "error"); return;
             }
             const today = getTodayKey();
             try {
                 const ref = doc(db, "users", verifiedUser.uid, "practice", today);
-                const exists = await getDoc(ref);
-                if (exists.exists()) {
-                    window.showToast("今日の練習はすでに記録済みです！");
-                    return;
-                }
+                if ((await getDoc(ref)).exists()) { window.showToast("今日のログイン報酬は受け取り済みです！"); return; }
                 await setDoc(ref, { date: today, updatedAt: serverTimestamp() });
-                await loadPracticeStats();
-                window.showToast("今日の練習を記録しました！");
-            } catch (err) {
-                console.error("練習記録保存エラー:", err);
-                window.showToast("練習記録の保存に失敗しました", "error");
-            }
+                const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+                const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+                const isStreak = (await getDoc(doc(db, "users", verifiedUser.uid, "practice", yKey))).exists();
+                const reward = isStreak ? 20 : 10;
+                userCoins += reward;
+                await saveRewardState(); await loadPracticeStats(); updateCoinUi();
+                window.showToast(isStreak ? `連続ログイン2倍！+${reward}コイン獲得！` : `ログイン報酬 +${reward}コイン獲得！`);
+            } catch (err) { console.error("練習記録/コイン保存エラー:", err); window.showToast("記録の保存に失敗しました", "error"); }
         });
 
-        function resetChatToWelcome() {
-            chatBox.innerHTML = `<div class="message assistant">${DEFAULT_WELCOME_HTML}</div>`;
-        }
-
+        function resetChatToWelcome() { chatBox.innerHTML = `<div class="message assistant">${DEFAULT_WELCOME_HTML}</div>`; }
         function appendBubble(role, content, isHtml = false) {
             const div = document.createElement("div");
             div.className = `message ${role}`;
-            if (isHtml) div.innerHTML = content;
-            else div.textContent = content;
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+            if (isHtml) div.innerHTML = content; else div.textContent = content;
+            chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight;
             return div;
         }
 
         async function upsertUserProfile(user) {
             if (!firebaseReady || !user || !user.uid) return;
-            try {
-                await setDoc(doc(db, "users", user.uid), {
-                    displayName: user.displayName || "名前未設定",
-                    email: user.email || "",
-                    role: isAdminUser(user) ? "admin" : "user",
-                    updatedAt: serverTimestamp()
-                }, { merge: true });
-            } catch (err) {
-                console.error("ユーザー情報更新エラー:", err);
-            }
+            await setDoc(doc(db, "users", user.uid), {
+                displayName: user.displayName || "名前未設定", email: user.email || "",
+                role: isAdminUser(user) ? "admin" : "user", updatedAt: serverTimestamp()
+            }, { merge: true });
         }
 
         async function saveChatMessage(role, content, isHtml = false) {
             if (!firebaseReady || !verifiedUser || !verifiedUser.uid) return;
-            try {
-                await addDoc(collection(db, "users", verifiedUser.uid, "chats"), {
-                    role,
-                    content,
-                    isHtml,
-                    createdAt: serverTimestamp()
-                });
-            } catch (err) {
-                console.error("チャット保存エラー:", err);
-            }
+            await addDoc(collection(db, "users", verifiedUser.uid, "chats"), { role, content, isHtml, createdAt: serverTimestamp() });
         }
 
         async function loadUserChatHistory() {
             resetChatToWelcome();
             if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
-                historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
-                return;
+                historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません"; return;
             }
-            try {
-                const q = query(collection(db, "users", verifiedUser.uid, "chats"), orderBy("createdAt", "asc"));
-                const snap = await getDocs(q);
-                snap.forEach(docSnap => {
-                    const d = docSnap.data();
-                    appendBubble(d.role === "user" ? "user" : "assistant", d.content || "", Boolean(d.isHtml));
-                });
-                historyStatus.textContent = `${verifiedUser.displayName || "ログイン中"} さんの保存済み履歴（${snap.size}件）`;
-            } catch (err) {
-                console.error("チャット履歴の読み込みエラー:", err);
-                historyStatus.textContent = "履歴の読み込みに失敗しました";
-            }
+            const snap = await getDocs(query(collection(db, "users", verifiedUser.uid, "chats"), orderBy("createdAt", "asc")));
+            snap.forEach(docSnap => {
+                const d = docSnap.data();
+                appendBubble(d.role === "user" ? "user" : "assistant", d.content || "", Boolean(d.isHtml));
+            });
+            historyStatus.textContent = `${verifiedUser.displayName || "ログイン中"} さんの保存済み履歴（${snap.size}件）`;
         }
 
         async function deleteUserChats(targetUid) {
-            const q = query(collection(db, "users", targetUid, "chats"));
-            const snap = await getDocs(q);
+            const snap = await getDocs(query(collection(db, "users", targetUid, "chats")));
             const batch = writeBatch(db);
             snap.forEach(docSnap => batch.delete(docSnap.ref));
             await batch.commit();
@@ -2256,106 +2345,60 @@
 
         async function renderAdminUserList() {
             adminUserList.innerHTML = `<p style="font-size:0.85rem; color:var(--text-sub);">読み込み中...</p>`;
-            try {
-                const usersSnap = await getDocs(collection(db, "users"));
-                adminUserList.innerHTML = "";
-                if (usersSnap.empty) {
-                    adminUserList.innerHTML = `<p style="font-size:0.85rem; color:var(--text-sub);">ユーザーデータがありません。</p>`;
-                    return;
-                }
-                for (const uDoc of usersSnap.docs) {
-                    const uData = uDoc.data();
-                    const uid = uDoc.id;
-                    const chatsSnap = await getDocs(collection(db, "users", uid, "chats"));
-                    const row = document.createElement("div");
-                    row.className = "admin-user-item";
-                    row.innerHTML = `
-                        <div>
-                            <div style="font-weight:700; font-size:0.9rem;">${uData.displayName || "名前未設定"} ${uData.role === "admin" ? "👑" : ""}</div>
-                            <div style="font-size:0.78rem; color:var(--text-sub);">${uData.email || ""} / UID: ${uid}</div>
-                            <div style="font-size:0.8rem; color:var(--primary-color); margin-top:0.2rem;">保存チャット数: ${chatsSnap.size}件</div>
-                        </div>
-                        <div style="display:flex; gap:0.4rem;">
-                            <button type="button" class="secondary view-user-chats-btn">履歴を見る</button>
-                            <button type="button" class="danger del-user-chats-btn">履歴削除</button>
-                        </div>
-                    `;
-                    row.querySelector(".view-user-chats-btn").addEventListener("click", () => {
-                        const previewLines = chatsSnap.docs.map(d => {
-                            const m = d.data();
-                            const plain = (m.content || "").replace(/<[^>]+>/g, "");
-                            return `[${m.role}] ${plain}`;
-                        });
-                        alert(previewLines.length ? previewLines.join("\n\n") : "チャット履歴はありません。");
-                    });
-                    row.querySelector(".del-user-chats-btn").addEventListener("click", async () => {
-                        if (!confirm(`${uData.displayName || uid} さんの履歴を削除しますか？`)) return;
-                        await deleteUserChats(uid);
-                        if (verifiedUser && verifiedUser.uid === uid) await loadUserChatHistory();
-                        await renderAdminUserList();
-                        window.showToast("ユーザーの履歴を削除しました");
-                    });
-                    adminUserList.appendChild(row);
-                }
-            } catch (err) {
-                console.error("管理者一覧取得エラー:", err);
-                adminUserList.innerHTML = `<p style="color:#b91c1c; font-size:0.85rem;">一覧の取得に失敗しました（Firestoreルールをご確認ください）。</p>`;
+            const usersSnap = await getDocs(collection(db, "users"));
+            adminUserList.innerHTML = "";
+            for (const uDoc of usersSnap.docs) {
+                const uData = uDoc.data(), uid = uDoc.id;
+                const chatsSnap = await getDocs(collection(db, "users", uid, "chats"));
+                const row = document.createElement("div");
+                row.className = "admin-user-item";
+                row.innerHTML = `
+                    <div>
+                        <div style="font-weight:700; font-size:0.9rem;">${uData.displayName || "名前未設定"} ${uData.role === "admin" ? "👑" : ""}</div>
+                        <div style="font-size:0.78rem; color:var(--text-sub);">${uData.email || ""} / UID: ${uid}</div>
+                        <div style="font-size:0.8rem; color:var(--primary-color); margin-top:0.2rem;">保存チャット数: ${chatsSnap.size}件</div>
+                    </div>
+                    <div style="display:flex; gap:0.4rem;">
+                        <button type="button" class="secondary view-user-chats-btn">履歴を見る</button>
+                        <button type="button" class="danger del-user-chats-btn">履歴削除</button>
+                    </div>
+                `;
+                row.querySelector(".view-user-chats-btn").addEventListener("click", () => {
+                    alert(chatsSnap.docs.map(d => `[${d.data().role}] ${(d.data().content || "").replace(/<[^>]+>/g, "")}`).join("\n\n") || "履歴なし");
+                });
+                row.querySelector(".del-user-chats-btn").addEventListener("click", async () => {
+                    if (!confirm(`${uData.displayName || uid} さんの履歴を削除しますか？`)) return;
+                    await deleteUserChats(uid);
+                    if (verifiedUser && verifiedUser.uid === uid) await loadUserChatHistory();
+                    await renderAdminUserList();
+                });
+                adminUserList.appendChild(row);
             }
         }
 
-        document.getElementById("open-admin-btn").addEventListener("click", async () => {
-            if (!isAdmin) return;
-            adminModal.style.display = "flex";
-            await renderAdminUserList();
-        });
+        document.getElementById("open-admin-btn").addEventListener("click", async () => { if (isAdmin) { adminModal.style.display = "flex"; await renderAdminUserList(); } });
         document.getElementById("btn-close-admin").addEventListener("click", () => adminModal.style.display = "none");
         document.getElementById("btn-close-admin-footer").addEventListener("click", () => adminModal.style.display = "none");
 
         clearHistoryBtn.addEventListener("click", async () => {
             resetChatToWelcome();
-            if (!firebaseReady || !verifiedUser || !verifiedUser.uid) {
-                window.showToast("表示をリセットしました");
-                return;
-            }
-            try {
+            if (firebaseReady && verifiedUser && verifiedUser.uid) {
                 await deleteUserChats(verifiedUser.uid);
-                historyStatus.textContent = `${verifiedUser.displayName || "ログイン中"} さんの保存済み履歴（0件）`;
-                window.showToast("チャット履歴を削除しました");
-            } catch (err) {
-                console.error("履歴削除エラー:", err);
-                window.showToast("履歴の削除に失敗しました", "error");
+                historyStatus.textContent = `${verifiedUser.displayName} さんの保存済み履歴（0件）`;
             }
+            window.showToast("チャット履歴を削除しました");
         });
 
         loginBtn.addEventListener("click", async () => {
-            if (!firebaseReady || !auth || !provider) {
-                window.showToast("Firebase認証が初期化されていません", "error");
-                return;
-            }
+            if (!firebaseReady || !auth || !provider) return;
             loginBtn.disabled = true;
-            try {
-                await signInWithPopup(auth, provider);
-                window.showToast("ログインしました！");
-            } catch (error) {
-                console.error("ログインエラー:", error);
-                const code = error?.code || "";
-                if (code === "auth/popup-blocked") {
-                    window.showToast("ポップアップがブロックされました。ブラウザの許可設定を確認してください。", "error");
-                } else if (code === "auth/unauthorized-domain") {
-                    window.showToast("このドメインはFirebase認証で許可されていません。", "error");
-                } else {
-                    window.showToast("ログインに失敗しました: " + (error.message || code), "error");
-                }
-            } finally {
-                loginBtn.disabled = false;
-            }
+            try { await signInWithPopup(auth, provider); window.showToast("ログインしました！"); }
+            catch (error) { window.showToast("ログインに失敗しました: " + error.message, "error"); }
+            finally { loginBtn.disabled = false; }
         });
 
         logoutBtn.addEventListener("click", async () => {
-            verifiedUser = null;
-            isAdmin = false;
-            adminModal.style.display = "none";
-            resetChatToWelcome();
+            verifiedUser = null; isAdmin = false; adminModal.style.display = "none"; resetChatToWelcome();
             if (firebaseReady && auth) await signOut(auth);
             window.showToast("ログアウトしました");
         });
@@ -2364,68 +2407,46 @@
             onAuthStateChanged(auth, async (user) => {
                 verifiedUser = getVerifiedGoogleUser(user);
                 isAdmin = verifiedUser ? isAdminUser(verifiedUser) : false;
-
                 if (verifiedUser) {
                     userInfo.textContent = `${verifiedUser.displayName} さん`;
-                    loginBtn.style.display = "none";
-                    logoutBtn.style.display = "inline-block";
+                    loginBtn.style.display = "none"; logoutBtn.style.display = "inline-block";
                     adminBadge.style.display = isAdmin ? "inline-block" : "none";
                     openAdminBtn.style.display = isAdmin ? "inline-block" : "none";
                     await upsertUserProfile(verifiedUser);
-                    await loadUserChatHistory();
-                    await loadPracticeStats();
+                    await loadUserChatHistory(); await loadPracticeStats(); await loadRewardState();
                 } else {
                     userInfo.textContent = "未ログイン（テストモード）";
-                    loginBtn.style.display = "inline-block";
-                    logoutBtn.style.display = "none";
-                    adminBadge.style.display = "none";
-                    openAdminBtn.style.display = "none";
-                    adminModal.style.display = "none";
+                    loginBtn.style.display = "inline-block"; logoutBtn.style.display = "none";
+                    adminBadge.style.display = "none"; openAdminBtn.style.display = "none"; adminModal.style.display = "none";
                     historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
-                    resetChatToWelcome();
-                    await loadPracticeStats();
+                    resetChatToWelcome(); await loadPracticeStats(); await loadRewardState();
                 }
             });
         }
 
         document.getElementById("chat-form").addEventListener("submit", async (e) => {
             e.preventDefault();
-            const input = document.getElementById("user-input");
-            const text = input.value.trim();
-            const fileInput = document.getElementById("media-file");
-            const file = fileInput.files[0];
+            const input = document.getElementById("user-input"), text = input.value.trim();
+            const fileInput = document.getElementById("media-file"), file = fileInput.files[0];
             if (!text && !file) return;
-
             const userDisplay = text + (file ? ` [${file.name}]` : "");
             appendBubble("user", userDisplay, false);
             const thinkingBubble = appendBubble("assistant", "考え中...", false);
-
-            input.value = "";
-            fileInput.value = "";
-            document.getElementById("file-name").textContent = "選択されていません";
-
+            input.value = ""; fileInput.value = ""; document.getElementById("file-name").textContent = "選択されていません";
             try {
                 const formData = new FormData();
                 formData.append("message", text);
                 formData.append("sessionId", verifiedUser ? verifiedUser.uid : "guest-temp");
                 if (file) formData.append("media", file);
-
                 const headers = {};
                 if (verifiedUser && typeof verifiedUser.getIdToken === "function") {
-                    try {
-                        const idToken = await verifiedUser.getIdToken();
-                        if (idToken) headers.Authorization = `Bearer ${idToken}`;
-                    } catch (tokenErr) {
-                        console.warn("IDトークン取得スキップ:", tokenErr);
-                    }
+                    const idToken = await verifiedUser.getIdToken();
+                    if (idToken) headers.Authorization = `Bearer ${idToken}`;
                 }
-
                 const res = await fetch("/api/chat", { method: "POST", headers, body: formData });
                 const data = await res.json();
-
-                if (!res.ok) {
-                    thinkingBubble.textContent = data.error || "サーバーエラーが発生しました。";
-                } else {
+                if (!res.ok) thinkingBubble.textContent = data.error || "サーバーエラーが発生しました。";
+                else {
                     const replyHtml = data.reply || "応答を取得しました。";
                     thinkingBubble.innerHTML = replyHtml;
                     if (verifiedUser) {
@@ -2434,8 +2455,7 @@
                     }
                 }
             } catch (err) {
-                console.error("チャット通信エラー:", err);
-                thinkingBubble.textContent = "通信エラーが発生しました。サーバー側（/api/chat）の起動状況や実装を確認してください。";
+                thinkingBubble.textContent = "通信エラーが発生しました。";
             }
         });
     </script>
