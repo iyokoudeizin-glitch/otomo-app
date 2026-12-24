@@ -2416,22 +2416,34 @@
         });
 
         if (firebaseReady && auth) {
-            onAuthStateChanged(auth, async (user) => {
+　　　　　　onAuthStateChanged(auth, async (user) => {
                 verifiedUser = getVerifiedGoogleUser(user);
                 isAdmin = verifiedUser ? isAdminUser(verifiedUser) : false;
                 if (verifiedUser) {
                     userInfo.textContent = `${verifiedUser.displayName} さん`;
-                    loginBtn.style.display = "none"; logoutBtn.style.display = "inline-block";
+                    loginBtn.style.display = "none";
+                    logoutBtn.style.display = "inline-block";
                     adminBadge.style.display = isAdmin ? "inline-block" : "none";
                     openAdminBtn.style.display = isAdmin ? "inline-block" : "none";
-                    await upsertUserProfile(verifiedUser);
-                    await loadUserChatHistory(); await loadPracticeStats(); await loadRewardState();
+                    updateCoinUi();
+
+                    try { await upsertUserProfile(verifiedUser); } catch (e) { console.error("upsertUserProfile:", e); }
+                    try { await loadUserChatHistory(); } catch (e) { console.error("loadUserChatHistory:", e); }
+                    try { await loadPracticeStats(); } catch (e) { console.error("loadPracticeStats:", e); }
+                    try { await loadRewardState(); } catch (e) { console.error("loadRewardState:", e); }
+                    updateCoinUi();
                 } else {
                     userInfo.textContent = "未ログイン（テストモード）";
-                    loginBtn.style.display = "inline-block"; logoutBtn.style.display = "none";
-                    adminBadge.style.display = "none"; openAdminBtn.style.display = "none"; adminModal.style.display = "none";
+                    loginBtn.style.display = "inline-block";
+                    logoutBtn.style.display = "none";
+                    adminBadge.style.display = "none";
+                    openAdminBtn.style.display = "none";
+                    adminModal.style.display = "none";
                     historyStatus.textContent = "未ログイン（テスト利用）のため履歴の保存・表示は行いません";
-                    resetChatToWelcome(); await loadPracticeStats(); await loadRewardState();
+                    resetChatToWelcome();
+                    try { await loadPracticeStats(); } catch (e) { console.error("loadPracticeStats:", e); }
+                    try { await loadRewardState(); } catch (e) { console.error("loadRewardState:", e); }
+                    updateCoinUi();
                 }
             });
         }
