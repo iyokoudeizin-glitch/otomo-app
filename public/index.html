@@ -1267,16 +1267,15 @@
             if (!practiceNotes.length) return;
             toggleAutorunBtn.textContent = "⏹ 譜面送り停止";
             const stepMs = Math.max(220, (60 / Math.max(40, studioBpm)) * 1000);
-            autorunTimer = setInterval(() => {
-                if (currentNoteIdx < practiceNotes.length - 1) {
-                    currentNoteIdx++;
-                    waterfallScrollBeats = practiceNotes.slice(0, currentNoteIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
-                    renderPracticeSequence();
-                } else {
-                    stopAutorun();
-                    showToast("譜面送りが完了しました");
-                }
-            }, stepMs);
+　　　　　　　autorunTimer = setInterval(() => {
+   　　　　　　 if (currentNoteIdx < practiceNotes.length - 1) {
+       　　　　　　　 currentNoteIdx++;
+       　　　　　　　 renderPracticeSequence();
+   　　　　　　 } else {
+       　　　　　　stopAutorun();
+       　　　　　　showToast("譜面送りが完了しました");
+   　　　　　　 }
+　　　　　}, stepMs);
         });
 
         document.getElementById('open-studio-btn').addEventListener('click', () => {
@@ -1333,10 +1332,9 @@
         }
 
         scrollStaffSvg.addEventListener('click', () => {
-            if (!practiceNotes.length) return;
-            currentNoteIdx = (currentNoteIdx + 1) % practiceNotes.length;
-            waterfallScrollBeats = practiceNotes.slice(0, currentNoteIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
-            renderPracticeSequence();
+　　　　　　　if (!practiceNotes.length) return;
+    　　　　　currentNoteIdx = (currentNoteIdx + 1) % practiceNotes.length;
+    　　　　　renderPracticeSequence();
         });
 
         function stopWaterfallLoop() {
@@ -1421,10 +1419,9 @@
                 btn.className = 'note-chip-btn';
                 btn.textContent = `#${idx + 1} (${item.beats}拍)`;
                 btn.addEventListener('click', () => {
-                    currentNoteIdx = idx;
-                    waterfallScrollBeats = practiceNotes.slice(0, idx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
-                    matchHoldFrames = 0;
-                    renderPracticeSequence();
+　　　　　　　　　　　currentNoteIdx = idx;
+   　　　　　　　　　 matchHoldFrames = 0;
+   　　　　　　　　　 renderPracticeSequence();
                 });
                 const del = document.createElement('button');
                 del.type = 'button';
