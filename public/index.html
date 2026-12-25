@@ -1344,19 +1344,20 @@
         }
 
         function startWaterfallLoop() {
-　　　　　　 stopWaterfallLoop();
+　　　　　　　stopWaterfallLoop();
             lastWaterfallTs = performance.now();
             const draw = (ts) => {
                 if (studioViewMode !== 'waterfall' || studioModal.style.display !== 'flex') return;
                 const dt = Math.min(0.05, (ts - lastWaterfallTs) / 1000);
                 lastWaterfallTs = ts;
-                const targetBeat = practiceNotes.slice(0, currentNoteIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
+                const safeIdx = Math.max(0, Math.min(currentNoteIdx, practiceNotes.length));
+                const targetBeat = practiceNotes.slice(0, safeIdx).reduce((a, b) => a + (Number(b.beats) || 1), 0);
                 const speedBeatsPerSec = Math.max(0.8, studioBpm / 60);
 
                 if (autorunTimer) {
                     waterfallScrollBeats += dt * speedBeatsPerSec;
                 } else {
-                    waterfallScrollBeats += (targetBeat - waterfallScrollBeats) * Math.min(1, dt * 10);
+                    waterfallScrollBeats = targetBeat;
                 }
 
                 renderWaterfallCanvas();
