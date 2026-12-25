@@ -1344,7 +1344,7 @@
         }
 
         function startWaterfallLoop() {
-            stopWaterfallLoop();
+　　　　　　　stopWaterfallLoop();
             lastWaterfallTs = performance.now();
 
             const draw = (ts) => {
@@ -1356,9 +1356,6 @@
 
                 if (autorunTimer) {
                     waterfallScrollBeats += dt * speedBeatsPerSec;
-                } else if (currentNoteIdx === 0 && waterfallScrollBeats > 0) {
-                    // 曲の先頭に完全に戻ったときだけリセット（途中での引き戻しはしない）
-                    waterfallScrollBeats = 0;
                 }
 
                 renderWaterfallCanvas();
