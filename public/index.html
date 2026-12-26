@@ -1353,7 +1353,19 @@
                 const speedBeatsPerSec = Math.max(0.8, studioBpm / 60);
 
                 if (autorunTimer) {
-                    waterfallScrollBeats += dt * speedBeatsPerSec;
+　　　　　　　　　　　waterfallScrollBeats += dt * speedBeatsPerSec;
+   　　　　　　　　　 let accBeats = 0;
+   　　　　　　　　　 let nextIdx = 0;
+    　　　　　　　　　for (let i = 0; i < practiceNotes.length; i++) {
+        　　　　　　　　　　const b = Number(practiceNotes[i].beats) || 1;
+       　　　　　　　　　　 if (waterfallScrollBeats >= accBeats) nextIdx = i;
+        　　　　　　　　　　accBeats += b;
+    　　　　　　　　　}
+    　　　　　　　　　if (nextIdx !== currentNoteIdx) {
+        　　　　　　　　currentNoteIdx = nextIdx;
+        　　　　　　　　renderPracticeSequence();
+    　　　　　　　　　}
+　　　　　　　　　}
                 }
 
                 renderWaterfallCanvas();
