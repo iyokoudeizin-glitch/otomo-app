@@ -1230,11 +1230,16 @@
         let practiceIsRunning = false;
         let practiceRafId = null;
         let autorunTimer = null;
+        let isAutorun = false;
         let waterfallRafId = null;
         let waterfallScrollBeats = 0;
         let lastWaterfallTs = 0;
 
         window.__onExternalNoteInput = null;
+
+        function getTotalBeats() {
+            return practiceNotes.reduce((a, b) => a + (Number(b.beats) || 1), 0);
+        }
 
         function setStudioViewMode(mode) {
             studioViewMode = mode;
@@ -1258,24 +1263,33 @@
         modeWaterfallBtn.addEventListener('click', () => setStudioViewMode('waterfall'));
 
         function stopAutorun() {
+            isAutorun = false;
             if (autorunTimer) { clearInterval(autorunTimer); autorunTimer = null; }
             toggleAutorunBtn.textContent = "▶ 譜面送り再生";
         }
 
         toggleAutorunBtn.addEventListener('click', () => {
-            if (autorunTimer) { stopAutorun(); return; }
+            if (isAutorun) { stopAutorun(); return; }
             if (!practiceNotes.length) return;
+            isAutorun = true;
             toggleAutorunBtn.textContent = "⏹ 譜面送り停止";
-            const stepMs = Math.max(220, (60 / Math.max(40, studioBpm)) * 1000);
-　　　　　　　autorunTimer = setInterval(() => {
-   　　　　　　 if (currentNoteIdx < practiceNotes.length - 1) {
-       　　　　　　　 currentNoteIdx++;
-       　　　　　　　 renderPracticeSequence();
-   　　　　　　 } else {
-       　　　　　　stopAutorun();
-       　　　　　　showToast("譜面送りが完了しました");
-   　　　　　　 }
-　　　　　}, stepMs);
+
+            if (studioViewMode === 'waterfall') {
+                // ピアノフロー表示時は startWaterfallLoop() 側で拍数と同期させる
+                if (!waterfallRafId) startWaterfallLoop();
+            } else {
+                const stepMs = Math.max(220, (60 / Math.max(40, studioBpm)) * 1000);
+                autorunTimer = setInterval(() => {
+                    if (!isAutorun) { stopAutorun(); return; }
+                    if (currentNoteIdx < practiceNotes.length - 1) {
+                        currentNoteIdx++;
+                        renderPracticeSequence();
+                    } else {
+                        stopAutorun();
+                        showToast("譜面送りが完了しました");
+                    }
+                }, stepMs);
+            }
         });
 
         document.getElementById('open-studio-btn').addEventListener('click', () => {
@@ -1332,9 +1346,9 @@
         }
 
         scrollStaffSvg.addEventListener('click', () => {
-　　　　　　　if (!practiceNotes.length) return;
-    　　　　　currentNoteIdx = (currentNoteIdx + 1) % practiceNotes.length;
-    　　　　　renderPracticeSequence();
+            if (!practiceNotes.length) return;
+            currentNoteIdx = (currentNoteIdx + 1) % practiceNotes.length;
+            renderPracticeSequence();
         });
 
         function stopWaterfallLoop() {
@@ -1342,7 +1356,7 @@
         }
 
         function startWaterfallLoop() {
-　　　　　　　stopWaterfallLoop();
+            stopWaterfallLoop();
             lastWaterfallTs = performance.now();
 
             const draw = (ts) => {
@@ -1352,20 +1366,24 @@
 
                 const speedBeatsPerSec = Math.max(0.8, studioBpm / 60);
 
-                if (autorunTimer) {
-　　　　　　　　　　　waterfallScrollBeats += dt * speedBeatsPerSec;
-   　　　　　　　　　 let accBeats = 0;
-   　　　　　　　　　 let nextIdx = 0;
-    　　　　　　　　　for (let i = 0; i < practiceNotes.length; i++) {
-        　　　　　　　　　　const b = Number(practiceNotes[i].beats) || 1;
-       　　　　　　　　　　 if (waterfallScrollBeats >= accBeats) nextIdx = i;
-        　　　　　　　　　　accBeats += b;
-    　　　　　　　　　}
-    　　　　　　　　　if (nextIdx !== currentNoteIdx) {
-        　　　　　　　　currentNoteIdx = nextIdx;
-        　　　　　　　　renderPracticeSequence();
-    　　　　　　　　　}
-　　　　　　　　　}
+                if (isAutorun) {
+                    waterfallScrollBeats += dt * speedBeatsPerSec;
+                    const totalBeats = getTotalBeats();
+                    let accBeats = 0;
+                    let nextIdx = 0;
+                    for (let i = 0; i < practiceNotes.length; i++) {
+                        const b = Number(practiceNotes[i].beats) || 1;
+                        if (waterfallScrollBeats >= accBeats) nextIdx = i;
+                        accBeats += b;
+                    }
+                    if (nextIdx !== currentNoteIdx) {
+                        currentNoteIdx = nextIdx;
+                        renderPracticeSequence();
+                    }
+                    if (waterfallScrollBeats >= totalBeats) {
+                        stopAutorun();
+                        showToast("譜面送りが完了しました");
+                    }
                 }
 
                 renderWaterfallCanvas();
@@ -1373,6 +1391,7 @@
             };
             waterfallRafId = requestAnimationFrame(draw);
         }
+
         function renderWaterfallCanvas() {
             const ctx = waterfallCanvas.getContext('2d');
             const w = waterfallCanvas.width, h = waterfallCanvas.height;
@@ -1431,9 +1450,9 @@
                 btn.className = 'note-chip-btn';
                 btn.textContent = `#${idx + 1} (${item.beats}拍)`;
                 btn.addEventListener('click', () => {
-　　　　　　　　　　　currentNoteIdx = idx;
-   　　　　　　　　　 matchHoldFrames = 0;
-   　　　　　　　　　 renderPracticeSequence();
+                    currentNoteIdx = idx;
+                    matchHoldFrames = 0;
+                    renderPracticeSequence();
                 });
                 const del = document.createElement('button');
                 del.type = 'button';
@@ -2428,7 +2447,7 @@
         });
 
         if (firebaseReady && auth) {
-　　　　　　onAuthStateChanged(auth, async (user) => {
+            onAuthStateChanged(auth, async (user) => {
                 verifiedUser = getVerifiedGoogleUser(user);
                 isAdmin = verifiedUser ? isAdminUser(verifiedUser) : false;
                 if (verifiedUser) {
